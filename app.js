@@ -906,9 +906,10 @@
 
   function layoutMetalTray(w, h) {
     const syms = getTrayMetalsForA2();
-    const startX = 46;
-    const step = Math.min(62, (w - 140) / Math.max(1, syms.length));
-    metalTrayItems = syms.map((sym, i) => ({ sym, homeX: startX + i * step, homeY: 36 }));
+    const isMob = w < 520;
+    const step = isMob ? Math.min(52, (w - 28) / Math.max(1, syms.length)) : Math.min(62, (w - 140) / Math.max(1, syms.length));
+    const startX = isMob ? (w - (syms.length - 1) * step) / 2 : 46;
+    metalTrayItems = syms.map((sym, i) => ({ sym, homeX: startX + i * step, homeY: isMob ? 30 : 36 }));
   }
 
   function placeA2MetalSample(m) {
@@ -938,10 +939,11 @@
       { k: 'Cl2', l: '🧪 Cl₂' },
       { k: 'S', l: '🟡 Bột S' },
     ];
-    const bw = 66, bh = 30, gap = 6;
+    const isMob = w < 520;
+    const bw = isMob ? 64 : 66, bh = 28, gap = 6;
     const totalW = items.length * bw + (items.length - 1) * gap;
-    const startX = w - totalW - 14;
-    const y = 44;
+    const startX = isMob ? (w - totalW) / 2 : w - totalW - 14;
+    const y = isMob ? 58 : 44;
     reagentBtnsA2 = items.map((it, i) => ({ k: it.k, l: it.l, x: startX + i * (bw + gap), y, w: bw, h: bh }));
     reagentBtnsA2.forEach((b) => {
       const active = a2.reagent === b.k;
@@ -1170,9 +1172,12 @@
   function drawA1Tray(ctx, w, h) {
     const syms = getA1TraySyms();
     if (!syms.length) { a1Tray = []; return; }
-    const startX = 44;
-    const step = Math.min(54, (w - 120) / syms.length);
-    const ty = 32;
+    const isMob = w < 520;
+    const cardW = isMob ? Math.floor((w - 24 - (syms.length - 1) * 4) / syms.length) : 48;
+    const gap = isMob ? 4 : 6;
+    const startX = isMob ? 12 + cardW / 2 : 40;
+    const step = cardW + gap;
+    const ty = isMob ? 28 : 32;
     a1Tray = syms.map((sym, i) => ({ sym, x: startX + i * step, y: ty }));
     a1Tray.forEach((it) => {
       const m = METAL_PHYS[it.sym] || { color: '#cbd5e1', sheen: '#fff' };
@@ -1181,8 +1186,9 @@
       ctx.fillStyle = a1.metal === it.sym ? 'rgba(56,189,248,0.28)' : 'rgba(15,23,42,0.82)';
       ctx.strokeStyle = a1.metal === it.sym ? '#38bdf8' : 'rgba(148,163,184,0.45)';
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(it.x - 24, it.y - 17, 48, 34, 9); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(it.x - 15, it.y - 9, 30, 18, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(it.x - cardW / 2, it.y - 16, cardW, 32, 8); ctx.fill(); ctx.stroke();
+      const iw = Math.min(30, cardW - 10);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(it.x - iw / 2, it.y - 9, iw, 18, 5); ctx.fill();
       ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(it.sym, it.x, it.y + 3);
     });
     if (dragA1) {
@@ -1257,17 +1263,20 @@
   }
   function drawA3Tray(ctx, w, h) {
     const syms = ['K', 'Na', 'Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'];
-    const gap = Math.min(48, (w - 110) / syms.length);
-    const startX = 36;
+    const isMob = w < 520;
+    const cardW = isMob ? Math.floor((w - 20 - (syms.length - 1) * 3) / syms.length) : 40;
+    const gap = isMob ? 3 : 6;
+    const startX = isMob ? 10 + cardW / 2 : 36;
     const ty = 26;
-    a3Tray = syms.map((sym, i) => ({ sym, x: startX + i * gap, y: ty }));
+    a3Tray = syms.map((sym, i) => ({ sym, x: startX + i * (cardW + gap), y: ty }));
     a3Tray.forEach((it) => {
       const m = METAL_PHYS[it.sym] || { color: '#cbd5e1', sheen: '#fff' };
       const g = ctx.createLinearGradient(it.x - 14, it.y - 9, it.x + 14, it.y + 9);
       g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
       ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.roundRect(it.x - 20, it.y - 15, 40, 30, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(it.x - 14, it.y - 8, 28, 16, 4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(it.x - cardW / 2, it.y - 15, cardW, 30, 7); ctx.fill(); ctx.stroke();
+      const iw = Math.min(28, cardW - 6);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(it.x - iw / 2, it.y - 8, iw, 16, 4); ctx.fill();
       ctx.fillStyle = '#0f172a'; ctx.font = '800 8.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(it.sym, it.x, it.y + 3);
     });
     if (dragA3) {
@@ -1321,8 +1330,8 @@
       ctx.save(); ctx.translate(cx + 95, h * 0.44); ctx.rotate(-0.62 + swing);
       ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(-95, -5, 105, 10, 4); ctx.fill();
       ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(-115, -24, 34, 48, 5); ctx.fill(); ctx.restore();
-      ctx.fillStyle = 'rgba(254,240,138,0.88)'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
-      ctx.fillText(`Chạm búa/đe để đập (${a1.hits}/5)`, cx, h * 0.91);
+      ctx.fillStyle = 'rgba(254,240,138,0.88)'; ctx.font = '700 11px Inter'; ctx.textAlign = w < 520 ? 'left' : 'center';
+      ctx.fillText(`Chạm búa/đe (${a1.hits}/5)`, w < 520 ? 14 : cx, h - 22);
       // In-canvas Pull Wire button at bottom-right
       const pwx = w - 108, pwy = h - 46, pww = 94, pwh = 32;
       pullWireBtnA1 = { x: pwx, y: pwy, w: pww, h: pwh };
@@ -1397,7 +1406,7 @@
   function drawApp2(ctx, w, h, dt) {
     ctx.clearRect(0, 0, w, h); const cx = w * 0.5;
     if (a2.tab === 'tn1') {
-      const jw = Math.min(175, w * 0.44), jh = h * 0.64, jx = cx - jw / 2, jy = h * 0.17;
+      const jw = Math.min(175, w * 0.44), jh = w < 520 ? h * 0.54 : h * 0.64, jx = cx - jw / 2, jy = w < 520 ? h * 0.3 : h * 0.17;
       bindSpiritLamp('canvas-app2');
       layoutMetalTray(w, h);
       drawA2ReagentTabs(ctx, w);
