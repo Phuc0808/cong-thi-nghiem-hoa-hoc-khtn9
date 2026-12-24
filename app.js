@@ -1079,6 +1079,20 @@
           return;
         }
       }
+      // Direct click/tap on the hammer or anvil in TN1 to strike the metal!
+      if (a1.tab === 'tn1' && Math.hypot(p.x - p.w * 0.5, p.y - p.h * 0.58) < 115) {
+        a1.wire = false;
+        a1.hits = Math.min(5, a1.hits + 1);
+        a1.hammerAnim = 1;
+        const m = METAL_PHYS[a1.metal];
+        markExpRun('a1_tn1');
+        playSound(m.isMetal ? 'hammer' : 'pop');
+        const hitBtn = document.getElementById('a1-hit-btn');
+        if (hitBtn) hitBtn.textContent = `🔨 Đập búa (${a1.hits}/5)`;
+        const badge = document.getElementById('a1-stage-badge');
+        if (badge) badge.textContent = m.isMetal ? `ĐÃ DÁT MỎNG ${Math.round((a1.hits / 5) * m.mall)}%` : '⚠️ VỠ VỤN (GIÒN)!';
+        if (!m.isMetal) showToast('Lưu huỳnh (phi kim) rất giòn!', 'warn');
+      }
     });
     el.addEventListener('pointermove', (e) => {
       if (!dragA1) return;
@@ -1211,6 +1225,8 @@
       ctx.save(); ctx.translate(cx + 95, h * 0.44); ctx.rotate(-0.62 + swing);
       ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(-95, -5, 105, 10, 4); ctx.fill();
       ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(-115, -24, 34, 48, 5); ctx.fill(); ctx.restore();
+      ctx.fillStyle = 'rgba(254,240,138,0.88)'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(`Chạm búa/đe để đập (${a1.hits}/5)`, cx, h * 0.91);
       if (a1.micro) {
         ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.roundRect(14, 14, 158, 84, 10); ctx.fill(); ctx.stroke();
