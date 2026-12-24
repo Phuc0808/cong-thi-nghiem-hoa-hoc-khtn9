@@ -651,10 +651,8 @@
     if (tab === 'tn1') {
       if (!['Au', 'Cu', 'Al', 'Fe', 'Pb', 'S'].includes(a1.metal)) a1.metal = 'Au';
       title.textContent = 'TN1: Tính dẻo — Đập búa & Kéo sợi';
-      ctrl.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a1-micro-chk" type="checkbox" ${a1.micro ? 'checked' : ''} /> Vi mô mạng tinh thể</label><button id="a1-hit-btn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">🔨 Đập búa (${a1.hits}/5)</button><button id="a1-pull-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🧵 Kéo sợi</button>`;
+      ctrl.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a1-micro-chk" type="checkbox" ${a1.micro ? 'checked' : ''} /> Vi mô mạng tinh thể</label>`;
       document.getElementById('a1-micro-chk').addEventListener('change', (e) => { a1.micro = e.target.checked; });
-      document.getElementById('a1-hit-btn').addEventListener('click', () => { a1.wire = false; a1.hits = Math.min(5, a1.hits + 1); a1.hammerAnim = 1; const m = METAL_PHYS[a1.metal]; markExpRun('a1_tn1'); playSound(m.isMetal ? 'hammer' : 'pop'); document.getElementById('a1-hit-btn').textContent = `🔨 Đập búa (${a1.hits}/5)`; badge.textContent = m.isMetal ? `ĐÃ DÁT MỎNG ${Math.round((a1.hits / 5) * m.mall)}%` : '⚠️ VỠ VỤN (GIÒN)!'; if (!m.isMetal) showToast('Lưu huỳnh (phi kim) rất giòn!', 'warn'); });
-      document.getElementById('a1-pull-btn').addEventListener('click', () => { const m = METAL_PHYS[a1.metal]; if (!m.isMetal) { playSound('pop'); showToast('Không thể kéo sợi phi kim giòn!', 'danger'); return; } a1.wire = true; markExpRun('a1_tn1'); playSound('chime'); badge.textContent = 'ĐÃ KÉO THÀNH SỢI MẢNH'; });
       updatePhysInfo();
     } else if (tab === 'tn2') {
       if (!['Ag', 'Cu', 'Au', 'Al', 'Fe', 'Pb', 'S'].includes(a1.metal)) a1.metal = 'Cu';
@@ -696,10 +694,7 @@
     if (tab === 'tn1') {
       title.textContent = 'TN1: Kim loại tác dụng với Phi kim (O₂, Cl₂, S)';
       obs.textContent = 'Chọn bình khí ở góc trên phải, kéo thỏi kim loại ở góc trái thả vào bình, rồi kéo Đèn cồn lại gần để mồi lửa!';
-      ctrl.innerHTML = a2.reagent === 'O2'
-        ? `<label class="flex items-center gap-2 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 cursor-pointer"><input id="a2-water-chk" type="checkbox" ${a2.waterLayer ? 'checked' : ''} /> Có lớp nước bảo vệ đáy bình</label>`
-        : '';
-      const wc = document.getElementById('a2-water-chk'); if (wc) wc.addEventListener('change', (e) => { a2.waterLayer = e.target.checked; if (a2.waterLayer) a2.cracked = false; });
+      ctrl.innerHTML = '';
     } else if (tab === 'tn2') {
       title.textContent = 'TN2: Kim loại tác dụng với Nước (+ Phenolphthalein)';
       obs.textContent = 'Thả K, Na, Ca, Al hoặc Fe vào chậu nước có sẵn thuốc thử phenolphthalein.';
@@ -936,7 +931,9 @@
     if (m === 'Hg') { if (obs) obs.textContent = 'Thủy ngân (Hg) hóa hợp với bột S ngay ở nhiệt độ thường!'; if (eq) eq.textContent = 'Hg + S → HgS'; if (badge) badge.textContent = 'PƯ NGAY Ở t° THƯỜNG'; playSound('chime'); }
   }
 
+  let pullWireBtnA1 = null;
   let reagentBtnsA2 = [];
+  let waterToggleBtnA2 = null;
   function drawA2ReagentTabs(ctx, w) {
     const items = [
       { k: 'O2', l: 'O₂' },
@@ -958,6 +955,19 @@
       ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
       ctx.fillText(b.l, b.x + b.w / 2, b.y + 18);
     });
+    if (a2.reagent === 'O2') {
+      const wx = startX, wy = y + bh + 8, ww = totalW, wh = 28;
+      waterToggleBtnA2 = { x: wx, y: wy, w: ww, h: wh };
+      ctx.fillStyle = a2.waterLayer ? 'rgba(14,165,233,0.28)' : 'rgba(244,63,94,0.22)';
+      ctx.strokeStyle = a2.waterLayer ? '#38bdf8' : '#fb7185';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = a2.waterLayer ? '#bae6fd' : '#fecdd3';
+      ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(a2.waterLayer ? '💧 Lớp nước: BẬT' : '⚠️ Lớp nước: TẮT', wx + ww / 2, wy + 18);
+    } else {
+      waterToggleBtnA2 = null;
+    }
   }
 
   function bindSpiritLamp(canvasId) {
@@ -982,6 +992,13 @@
             }
             return;
           }
+        }
+        if (waterToggleBtnA2 && p.x >= waterToggleBtnA2.x && p.x <= waterToggleBtnA2.x + waterToggleBtnA2.w && p.y >= waterToggleBtnA2.y && p.y <= waterToggleBtnA2.y + waterToggleBtnA2.h) {
+          a2.waterLayer = !a2.waterLayer;
+          if (a2.waterLayer) a2.cracked = false;
+          playSound('chime');
+          showToast(a2.waterLayer ? '💧 Đã bật lớp nước bảo vệ đáy bình!' : '⚠️ Đã tắt lớp nước đáy bình (thử sai).', a2.waterLayer ? 'info' : 'warn');
+          return;
         }
       }
       if (Math.hypot(p.x - lamp.x, p.y - lamp.y) <= 44) {
@@ -1113,6 +1130,17 @@
           if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
           return;
         }
+      }
+      // In-canvas pull-wire button in TN1
+      if (a1.tab === 'tn1' && pullWireBtnA1 && p.x >= pullWireBtnA1.x && p.x <= pullWireBtnA1.x + pullWireBtnA1.w && p.y >= pullWireBtnA1.y && p.y <= pullWireBtnA1.y + pullWireBtnA1.h) {
+        const m = METAL_PHYS[a1.metal];
+        if (!m.isMetal) { playSound('pop'); showToast('Không thể kéo sợi phi kim giòn!', 'danger'); return; }
+        a1.wire = !a1.wire;
+        markExpRun('a1_tn1');
+        playSound('chime');
+        const badge = document.getElementById('a1-stage-badge');
+        if (badge) badge.textContent = a1.wire ? 'ĐÃ KÉO THÀNH SỢI MẢNH' : 'THỎI KIM LOẠI';
+        return;
       }
       // Direct click/tap on the hammer or anvil in TN1 to strike the metal!
       if (a1.tab === 'tn1' && Math.hypot(p.x - p.w * 0.5, p.y - p.h * 0.58) < 115) {
@@ -1268,6 +1296,15 @@
       ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(-115, -24, 34, 48, 5); ctx.fill(); ctx.restore();
       ctx.fillStyle = 'rgba(254,240,138,0.88)'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
       ctx.fillText(`Chạm búa/đe để đập (${a1.hits}/5)`, cx, h * 0.91);
+      // In-canvas Pull Wire button at bottom-right
+      const pwx = w - 108, pwy = h - 46, pww = 94, pwh = 32;
+      pullWireBtnA1 = { x: pwx, y: pwy, w: pww, h: pwh };
+      ctx.fillStyle = a1.wire ? '#4f46e5' : 'rgba(15,23,42,0.85)';
+      ctx.strokeStyle = a1.wire ? '#818cf8' : 'rgba(148,163,184,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(pwx, pwy, pww, pwh, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e0e7ff'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(a1.wire ? '🧵 Thu về' : '🧵 Kéo sợi', pwx + pww / 2, pwy + 20);
       if (a1.micro) {
         ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.roundRect(14, 14, 158, 84, 10); ctx.fill(); ctx.stroke();
