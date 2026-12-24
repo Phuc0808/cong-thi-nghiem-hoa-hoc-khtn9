@@ -1547,7 +1547,13 @@
       if (balR > 12) { ctx.fillStyle = '#fff'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('H₂', x, ty - balR); }
       ctx.fillStyle = a3.reagent === 'HCl' ? (m === 'Fe' && a3.raceT > 2 ? 'rgba(134,239,172,0.34)' : 'rgba(186,230,253,0.3)') : 'rgba(56,189,248,0.32)';
       ctx.beginPath(); ctx.roundRect(x - tw / 2 + 2, ty + th * 0.34, tw - 4, th * 0.66 - 2, [2, 2, 20, 20]); ctx.fill();
-      ctx.fillStyle = METAL_PHYS[m]?.color || '#94a3b8'; ctx.fillRect(x - 10, ty + th - 14, 20, 8);
+      const dropped = a3.running || a3.raceT > 0;
+      ctx.fillStyle = METAL_PHYS[m]?.color || '#94a3b8';
+      if (dropped) {
+        ctx.fillRect(x - 10, ty + th - 14, 20, 8);
+      } else {
+        ctx.beginPath(); ctx.roundRect(x - 11, ty - 28, 22, 10, 3); ctx.fill();
+      }
       if (a3.running && rate > 0 && Math.random() < Math.min(0.95, rate * 0.055)) a3.particles.push({ x: x + (Math.random() - 0.5) * 24, y: ty + th - 14, vy: -40 - rate * 3.5, minY: ty + th * 0.34 });
       ctx.strokeStyle = 'rgba(203,213,225,0.78)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.roundRect(x - tw / 2, ty, tw, th, [4, 4, 22, 22]); ctx.stroke();
       ctx.fillStyle = '#f8fafc'; ctx.font = '800 12px Inter'; ctx.textAlign = 'center'; ctx.fillText(`${m} (${a3.raceT > 0 && rate > 0 ? Math.round(balR * 2) : 0}mL)`, x, ty + th + 28);
