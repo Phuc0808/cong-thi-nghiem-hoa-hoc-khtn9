@@ -343,7 +343,7 @@
       </div>
 
       <div id="app1-lab-area" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-soft">
-        <div id="a1-poe-box" class="mb-4 pb-4 border-b border-slate-200 dark:border-slate-800"></div>
+        <div id="a1-poe-box" class="mb-3 pb-3 border-b border-slate-200/70 dark:border-slate-800/70"></div>
         <div class="grid lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -390,7 +390,7 @@
       </div>
 
       <div id="app2-lab-area" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-soft">
-        <div id="a2-poe-box" class="mb-4 pb-4 border-b border-slate-200 dark:border-slate-800"></div>
+        <div id="a2-poe-box" class="mb-3 pb-3 border-b border-slate-200/70 dark:border-slate-800/70"></div>
         <div class="grid lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -450,7 +450,7 @@
       </div>
 
       <div id="app3-tn1-area" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-soft">
-        <div id="a3-tn1-poe-box" class="mb-4 pb-4 border-b border-slate-200 dark:border-slate-800"></div>
+        <div id="a3-tn1-poe-box" class="mb-3 pb-3 border-b border-slate-200/70 dark:border-slate-800/70"></div>
         <div class="grid lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 space-y-3">
             <h3 class="text-sm sm:text-base font-extrabold">TN1: So sánh tốc độ thoát khí H₂ (4 ống nghiệm)</h3>
@@ -531,7 +531,7 @@
       </div>
 
       <div id="app4-lab-area" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-soft">
-        <div id="a4-poe-box" class="mb-4 pb-4 border-b border-slate-200 dark:border-slate-800"></div>
+        <div id="a4-poe-box" class="mb-3 pb-3 border-b border-slate-200/70 dark:border-slate-800/70"></div>
         <div class="grid lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -933,7 +933,7 @@
       };
 
       function getExpStep(expKey) {
-        if (!state.expSteps[expKey]) state.expSteps[expKey] = { step: 1, predIdx: null, predNote: '', doneRun: false, conclIdx: null, doneConcl: false };
+        if (!state.expSteps[expKey]) state.expSteps[expKey] = { step: 0, predIdx: null, predNote: '', doneRun: false, conclIdx: null, doneConcl: false };
         return state.expSteps[expKey];
       }
       function markExpRun(expKey) {
@@ -959,7 +959,9 @@
         };
 
         let bodyHtml = '';
-        if (st.step === 1) {
+        if (st.step === 0) {
+          bodyHtml = '';
+        } else if (st.step === 1) {
           bodyHtml = `<div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-2.5">
             <div class="text-xs sm:text-sm font-bold text-indigo-900 dark:text-indigo-200">🤔 Bước 1 — Dự đoán: ${escapeHtml(data.predQ)}</div>
             <div class="grid sm:grid-cols-3 gap-2">${data.predOpts.map((opt, idx) => `<button data-poe-pred="${idx}" type="button" class="text-left p-2.5 rounded-xl border text-xs font-semibold transition ${st.predIdx === idx ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">${['A', 'B', 'C'][idx]}. ${escapeHtml(opt)}</button>`).join('')}</div>
@@ -987,7 +989,7 @@
           <button data-poe-step="3" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${stepBtnCls(3, doneConcl)}">${doneConcl ? '✓ ' : ''}3. Kết luận</button>
         </div><div class="flex items-center gap-2"><span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${doneConcl ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${doneCount === 3 ? '✓ Hoàn thành 3/3 bước' : `Tiến độ TN: ${doneCount}/3 bước`}</span><button data-poe-reset type="button" class="text-[11px] font-bold text-slate-500 hover:text-rose-500 underline">Đặt lại 3 bước</button></div></div>${bodyHtml}</div>`;
 
-        box.querySelectorAll('[data-poe-step]').forEach((btn) => btn.addEventListener('click', () => { st.step = Number(btn.dataset.poeStep); saveState(); renderStepBox(expKey, containerId); }));
+        box.querySelectorAll('[data-poe-step]').forEach((btn) => btn.addEventListener('click', () => { const n = Number(btn.dataset.poeStep); st.step = (st.step === n ? 0 : n); saveState(); renderStepBox(expKey, containerId); }));
         box.querySelectorAll('[data-poe-goto]').forEach((btn) => btn.addEventListener('click', () => { const target = Number(btn.dataset.poeGoto); const noteEl = box.querySelector('[data-poe-note]'); if (noteEl) st.predNote = noteEl.value.trim(); st.step = target; saveState(); renderStepBox(expKey, containerId); if (target === 2) playSound('chime'); }));
         box.querySelectorAll('[data-poe-pred]').forEach((btn) => btn.addEventListener('click', () => { st.predIdx = Number(btn.dataset.poePred); const noteEl = box.querySelector('[data-poe-note]'); if (noteEl) st.predNote = noteEl.value.trim(); saveState(); playSound('chime'); renderStepBox(expKey, containerId); }));
         const noteInput = box.querySelector('[data-poe-note]'); if (noteInput) noteInput.addEventListener('input', (e) => { st.predNote = e.target.value; saveState(); });
@@ -1135,16 +1137,25 @@
       function renderRoomLinks(roomKey) {
         const container = document.getElementById(`room-links-${roomKey}`); if (!container) return;
         const list = state.roomLinks[roomKey] || [], label = ROOM_LINK_LABELS[roomKey] || roomKey;
-        container.className = 'bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-4';
-        container.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2"><span>🔗</span> Gắn Link App Riêng — ${escapeHtml(label)}</h3><p class="text-xs text-slate-500 dark:text-slate-400">Giáo viên có thể gắn Quizizz, Wordwall, Google Forms hoặc link app mô phỏng riêng cho ${roomKey === 'home' ? 'toàn cổng' : 'phòng này'}.</p></div><button data-rl-toggle type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ Gắn link app</button></div>
-          <form data-rl-form class="hidden grid sm:grid-cols-12 gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+        container.className = 'bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 overflow-hidden';
+        container.innerHTML = `<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none hover:bg-slate-50 dark:hover:bg-slate-800/40 transition" data-rl-header>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm">🔗</span>
+              <span class="text-xs sm:text-sm font-bold truncate">Link app / bài tập riêng — ${escapeHtml(label)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 shrink-0">${list.length} link</span>
+            </div>
+            <button data-rl-toggle type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">+ Gắn link</button>
+          </div>
+          <div data-rl-body class="${list.length ? '' : 'hidden'} px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <form data-rl-form class="hidden grid sm:grid-cols-12 gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
             <input data-rl-title type="text" placeholder="Tên app / bài tập" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 text-xs sm:text-sm" />
             <input data-rl-url type="url" placeholder="Dán đường link https://..." class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 text-xs sm:text-sm" />
             <select data-rl-tag class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950 text-xs font-semibold"><option value="🎮 Trò chơi">🎮 Trò chơi</option><option value="📝 Kiểm tra">📝 Kiểm tra</option><option value="🧪 Thí nghiệm">🧪 Thí nghiệm</option><option value="📄 Tài liệu">📄 Tài liệu</option></select>
             <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu</button>
-          </form><div data-rl-grid class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>`;
-        const form = container.querySelector('[data-rl-form]'), grid = container.querySelector('[data-rl-grid]');
-        container.querySelector('[data-rl-toggle]').addEventListener('click', () => form.classList.toggle('hidden'));
+          </form><div data-rl-grid class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div></div>`;
+        const form = container.querySelector('[data-rl-form]'), grid = container.querySelector('[data-rl-grid]'), body = container.querySelector('[data-rl-body]');
+        container.querySelector('[data-rl-toggle]').addEventListener('click', (ev) => { ev.stopPropagation(); body.classList.remove('hidden'); form.classList.toggle('hidden'); });
+        container.querySelector('[data-rl-header]').addEventListener('click', () => body.classList.toggle('hidden'));
         form.addEventListener('submit', (e) => {
           e.preventDefault();
           const title = container.querySelector('[data-rl-title]').value.trim(), url = container.querySelector('[data-rl-url]').value.trim(), tag = container.querySelector('[data-rl-tag]').value;
