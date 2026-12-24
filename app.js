@@ -1076,8 +1076,141 @@
   window.addEventListener('resize', resizeCanvases);
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvases, 180));
 
+  /* ======================== HANDS-ON DRAG TRAYS FOR ROOM 1 & ROOM 3 ======================== */
+  let dragA1 = null; // { sym, x, y }
+  let a1Tray = [];
+  function getA1TraySyms() {
+    if (a1.tab === 'tn1') return ['Au', 'Cu', 'Al', 'Fe', 'Pb', 'S'];
+    if (a1.tab === 'tn2') return ['Ag', 'Cu', 'Au', 'Al', 'Fe', 'S'];
+    if (a1.tab === 'tn4') return ['Pb', 'Al', 'Ag', 'Cu', 'Fe', 'W'];
+    return [];
+  }
+  function bindA1CanvasDrag() {
+    const el = document.getElementById('canvas-app1');
+    if (!el || el.dataset.dragBound) return;
+    el.dataset.dragBound = '1';
+    const pos = (e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+    el.addEventListener('pointerdown', (e) => {
+      const p = pos(e);
+      for (const it of a1Tray) {
+        if (Math.hypot(p.x - it.x, p.y - it.y) <= 26) {
+          dragA1 = { sym: it.sym, x: p.x, y: p.y };
+          if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragA1) return;
+      const p = pos(e);
+      dragA1.x = Math.max(20, Math.min(p.w - 20, p.x));
+      dragA1.y = Math.max(20, Math.min(p.h - 20, p.y));
+    });
+    const end = (e) => {
+      if (!dragA1) return;
+      const p = pos(e);
+      if (Math.hypot(p.x - p.w * 0.5, p.y - p.h * 0.55) < 135) {
+        a1.metal = dragA1.sym;
+        a1.hits = 0; a1.wire = false;
+        setApp1Tab(a1.tab);
+        showToast(`Đã đưa mẫu ${dragA1.sym} vào bàn thí nghiệm!`, 'success');
+      }
+      dragA1 = null;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  function drawA1Tray(ctx, w, h) {
+    const syms = getA1TraySyms();
+    if (!syms.length) { a1Tray = []; return; }
+    const tx = Math.max(w - 46, w * 0.89);
+    const step = Math.min(48, (h - 70) / syms.length);
+    const startY = 48;
+    a1Tray = syms.map((sym, i) => ({ sym, x: tx, y: startY + i * step }));
+    ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+    ctx.fillText('Kéo KL', tx, startY - 24);
+    a1Tray.forEach((it) => {
+      const mc = METAL_PHYS[it.sym]?.color || '#cbd5e1';
+      ctx.fillStyle = a1.metal === it.sym ? 'rgba(56,189,248,0.28)' : 'rgba(15,23,42,0.75)';
+      ctx.strokeStyle = a1.metal === it.sym ? '#38bdf8' : 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(it.x - 24, it.y - 18, 48, 36, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(it.x, it.y, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.fillText(it.sym, it.x, it.y + 3);
+    });
+    if (dragA1) {
+      const mc = METAL_PHYS[dragA1.sym]?.color || '#cbd5e1';
+      ctx.fillStyle = mc; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(dragA1.x, dragA1.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Inter'; ctx.fillText(dragA1.sym, dragA1.x, dragA1.y + 4);
+    }
+  }
+
+  let dragA3 = null;
+  let a3Tray = [];
+  function bindA3CanvasDrag() {
+    const el = document.getElementById('canvas-app3');
+    if (!el || el.dataset.dragBound) return;
+    el.dataset.dragBound = '1';
+    const pos = (e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+    el.addEventListener('pointerdown', (e) => {
+      const p = pos(e);
+      for (const it of a3Tray) {
+        if (Math.hypot(p.x - it.x, p.y - it.y) <= 24) {
+          dragA3 = { sym: it.sym, x: p.x, y: p.y };
+          if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragA3) return;
+      const p = pos(e);
+      dragA3.x = Math.max(20, Math.min(p.w - 20, p.x));
+      dragA3.y = Math.max(20, Math.min(p.h - 20, p.y));
+    });
+    const end = (e) => {
+      if (!dragA3) return;
+      const p = pos(e);
+      for (let idx = 0; idx < 4; idx++) {
+        const tx = p.w * (0.2 + idx * 0.2);
+        if (Math.abs(p.x - tx) < 42 && p.y > p.h * 0.25 && p.y < p.h * 0.9) {
+          a3.metals[idx] = dragA3.sym;
+          a3.running = false; a3.raceT = 0; a3.particles = [];
+          renderRaceSelects();
+          showToast(`Đã thả ${dragA3.sym} vào ống ${idx + 1}!`, 'success');
+          break;
+        }
+      }
+      dragA3 = null;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  function drawA3Tray(ctx, w, h) {
+    const syms = ['K', 'Na', 'Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'];
+    const gap = Math.min(48, (w - 40) / syms.length);
+    const startX = w * 0.5 - ((syms.length - 1) * gap) / 2;
+    const ty = 26;
+    a3Tray = syms.map((sym, i) => ({ sym, x: startX + i * gap, y: ty }));
+    a3Tray.forEach((it) => {
+      const mc = METAL_PHYS[it.sym]?.color || '#cbd5e1';
+      ctx.fillStyle = 'rgba(15,23,42,0.78)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(it.x - 19, it.y - 16, 38, 32, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(it.x, it.y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 8.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(it.sym, it.x, it.y + 3);
+    });
+    if (dragA3) {
+      const mc = METAL_PHYS[dragA3.sym]?.color || '#cbd5e1';
+      ctx.fillStyle = mc; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(dragA3.x, dragA3.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 9.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(dragA3.sym, dragA3.x, dragA3.y + 3);
+    }
+  }
+
   function drawApp1(ctx, w, h, dt) {
     ctx.clearRect(0, 0, w, h); const cx = w * 0.5;
+    bindA1CanvasDrag();
     if (a1.tab === 'tn1') {
       const m = METAL_PHYS[a1.metal];
       ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(cx - 105, h * 0.72, 210, 18, 6); ctx.fill();
@@ -1152,6 +1285,7 @@
       else { ctx.fillStyle = m.color; ctx.beginPath(); ctx.roundRect(cx - 42, h * 0.68, 84, 42, 6); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Inter'; ctx.fillText(`${a1.metal} (RẮN)`, cx, h * 0.77); }
       ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px Inter'; ctx.fillText(`Ngưỡng nóng chảy: ${m.melt} °C`, cx, h * 0.87 + 16);
     }
+    drawA1Tray(ctx, w, h);
   }
 
   function drawApp2(ctx, w, h, dt) {
@@ -1287,6 +1421,7 @@
 
   function drawApp3(ctx, w, h, dt) {
     ctx.clearRect(0, 0, w, h);
+    bindA3CanvasDrag();
     if (a3.running) { a3.raceT = Math.min(9, a3.raceT + dt); if (a3.raceT >= 9) a3.running = false; }
     const ty = h * 0.42, th = h * 0.42, tw = Math.min(50, w * 0.13);
     ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(w * 0.08, ty + th + 2, w * 0.84, 10, 4); ctx.fill();
@@ -1303,6 +1438,7 @@
     });
     a3.particles.forEach((p) => { p.y += p.vy * dt; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill(); });
     a3.particles = a3.particles.filter((p) => p.y > p.minY);
+    drawA3Tray(ctx, w, h);
   }
 
   function drawApp4(ctx, w, h, dt) {
