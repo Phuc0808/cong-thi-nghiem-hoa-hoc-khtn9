@@ -688,9 +688,9 @@
   document.getElementById('a1-reset').addEventListener('click', () => setApp1Tab(a1.tab));
 
   /* ======================== PHÒNG 2 LOGIC (WITH LAMP & MICRO VIEW) ======================== */
-  const a2 = { tab: 'tn1', reagent: 'O2', sample: null, ignited: false, t: 0, waterLayer: true, cracked: false, dangerNa: false, pink: 0, hclDropped: false, matchTested: false, saltPair: 'FeCu', saltP: 0, saltActive: false, micro: false, particles: [] };
+  const a2 = { tab: 'tn1', reagent: 'O2', sample: null, ignited: false, t: 0, waterLayer: true, cracked: false, dangerNa: false, pink: 0, hclDropped: false, hclT: 0, matchTested: false, saltPair: 'FeCu', saltP: 0, saltActive: false, micro: false, particles: [] };
   function setApp2Tab(tab) {
-    a2.tab = tab; a2.sample = null; a2.ignited = false; a2.t = 0; a2.cracked = false; a2.pink = 0; a2.hclDropped = false; a2.matchTested = false; a2.saltActive = false; a2.saltP = 0; a2.particles = [];
+    a2.tab = tab; a2.sample = null; a2.ignited = false; a2.t = 0; a2.cracked = false; a2.pink = 0; a2.hclDropped = false; a2.hclT = 0; a2.matchTested = false; a2.saltActive = false; a2.saltP = 0; a2.particles = [];
     document.querySelectorAll('.a2-tab').forEach((b) => { const act = b.dataset.a2 === tab; b.className = `a2-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${act ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`; });
     document.getElementById('app2-lab-area').classList.toggle('hidden', tab === 'quiz');
     document.getElementById('app2-quiz-area').classList.toggle('hidden', tab !== 'quiz');
@@ -722,7 +722,7 @@
         <button id="a2-match-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔥 Thử khí H₂</button>
         <label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Vi mô ion</label>`;
       document.getElementById('a2-micro-chk').addEventListener('change', (e) => { a2.micro = e.target.checked; });
-      document.getElementById('a2-hcl-all').addEventListener('click', () => { a2.hclDropped = true; markExpRun('a2_tn3'); playSound('fizz'); badge.textContent = 'Mg > Al > Fe > Cu (0)'; obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.'; eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ'; });
+      document.getElementById('a2-hcl-all').addEventListener('click', () => { a2.hclDropped = true; a2.hclT = 0; a2.particles = []; markExpRun('a2_tn3'); playSound('fizz'); badge.textContent = 'Mg > Al > Fe > Cu (0)'; obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.'; eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ'; });
       document.getElementById('a2-match-btn').addEventListener('click', () => { if (!a2.hclDropped) { showToast('Hãy thả kim loại vào HCl trước nhé!', 'warn'); return; } a2.matchTested = true; a2.t = 0; playSound('pop'); showToast('BỐP! Tiếng nổ nhỏ chứng tỏ khí thoát ra là H₂!', 'success'); });
     } else if (tab === 'tn4') {
       title.textContent = 'TN4: Phản ứng đẩy kim loại khỏi dung dịch Muối';
@@ -1507,11 +1507,18 @@
       a2.particles = a2.particles.filter((p) => p.y > by + 22);
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, [8, 8, 18, 18]); ctx.stroke();
     } else if (a2.tab === 'tn3') {
-      const list = [{ k: 'Mg', x: w * 0.2, rate: 0.92, c: '#f1f5f9', liq: 'rgba(186,230,253,0.28)' }, { k: 'Al', x: w * 0.4, rate: 0.65, c: '#cbd5e1', liq: 'rgba(186,230,253,0.28)' }, { k: 'Fe', x: w * 0.6, rate: 0.30, c: '#94a3b8', liq: a2.hclDropped ? 'rgba(134,239,172,0.34)' : 'rgba(186,230,253,0.28)' }, { k: 'Cu', x: w * 0.8, rate: 0, c: '#ea580c', liq: 'rgba(186,230,253,0.28)' }];
-      const tw = Math.min(54, w * 0.14), th = h * 0.58, ty = h * 0.22;
+      if (a2.hclDropped) a2.hclT = Math.min(10, a2.hclT + dt);
+      const fallDur = 0.7;
+      const fallP = a2.hclDropped ? Math.min(1, a2.hclT / fallDur) : 0;
+      const landed = fallP >= 1;
+      const eased = fallP * fallP;
+      const list = [{ k: 'Mg', x: w * 0.2, rate: 0.92, c: '#f1f5f9', liq: 'rgba(186,230,253,0.28)' }, { k: 'Al', x: w * 0.4, rate: 0.65, c: '#cbd5e1', liq: 'rgba(186,230,253,0.28)' }, { k: 'Fe', x: w * 0.6, rate: 0.30, c: '#94a3b8', liq: landed ? 'rgba(134,239,172,0.34)' : 'rgba(186,230,253,0.28)' }, { k: 'Cu', x: w * 0.8, rate: 0, c: '#ea580c', liq: 'rgba(186,230,253,0.28)' }];
+      const tw = Math.min(54, w * 0.14), th = h * 0.58, ty = h * 0.24;
       list.forEach((tb) => {
         ctx.fillStyle = tb.liq; ctx.beginPath(); ctx.roundRect(tb.x - tw / 2 + 3, ty + th * 0.3, tw - 6, th * 0.7 - 3, [2, 2, 22, 22]); ctx.fill();
-        if (a2.hclDropped) { ctx.fillStyle = tb.c; ctx.fillRect(tb.x - 9, ty + th - 20, 18, 9); if (tb.rate > 0 && Math.random() < tb.rate) a2.particles.push({ x: tb.x + (Math.random() - 0.5) * 24, y: ty + th - 20, vy: -45 - tb.rate * 50, minY: ty + th * 0.32 }); }
+        const my = a2.hclDropped ? (ty - 24) + (ty + th - 20 - (ty - 24)) * eased : ty - 24;
+        ctx.fillStyle = tb.c; ctx.beginPath(); ctx.roundRect(tb.x - 10, my, 20, 9, 3); ctx.fill();
+        if (landed && tb.rate > 0 && Math.random() < tb.rate) a2.particles.push({ x: tb.x + (Math.random() - 0.5) * 24, y: ty + th - 20, vy: -45 - tb.rate * 50, minY: ty + th * 0.32 });
         ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.roundRect(tb.x - tw / 2, ty, tw, th, [4, 4, 24, 24]); ctx.stroke();
         ctx.fillStyle = '#f8fafc'; ctx.font = '700 12px Inter'; ctx.textAlign = 'center'; ctx.fillText(tb.k, tb.x, ty + th + 22);
       });
@@ -1523,7 +1530,17 @@
         ctx.fillStyle = '#38bdf8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'left'; ctx.fillText('GÓC NHÌN VI MÔ:', 22, 29);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '600 10px Inter'; ctx.fillText('M + 2H⁺ → M²⁺ + H₂↑ (nhường e⁻)', 22, 48);
       }
-      if (a2.matchTested) { a2.t += dt; if (a2.t < 1.8) { ctx.fillStyle = 'rgba(56,189,248,0.65)'; ctx.beginPath(); ctx.arc(w * 0.2, ty - 10, 18 + Math.sin(a2.t * 14) * 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.font = '800 14px Inter'; ctx.fillText('BỐP! (H₂)', w * 0.2, ty - 34); } }
+      if (a2.matchTested) {
+        a2.t += dt;
+        if (a2.t < 1.9) {
+          list.forEach((tb) => {
+            if (tb.rate <= 0) return;
+            const r = 14 + tb.rate * 6 + Math.sin(a2.t * 14) * 4;
+            ctx.fillStyle = 'rgba(56,189,248,0.65)'; ctx.beginPath(); ctx.arc(tb.x, ty - 10, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.font = '800 11px Inter'; ctx.textAlign = 'center'; ctx.fillText('BỐP! H₂', tb.x, ty - 30);
+          });
+        }
+      }
     } else if (a2.tab === 'tn4') {
       if (a2.saltActive) a2.saltP = Math.min(1, a2.saltP + dt * 0.35);
       const tw = Math.min(92, w * 0.25), th = h * 0.6, ty = h * 0.2;
