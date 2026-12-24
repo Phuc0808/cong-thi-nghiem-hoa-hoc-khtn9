@@ -705,8 +705,8 @@
     } else if (tab === 'tn2') {
       title.textContent = 'TN2: Kim loại tác dụng với Nước (+ Phenolphthalein)';
       obs.textContent = 'Thả K, Na, Ca, Al hoặc Fe vào chậu nước có sẵn thuốc thử phenolphthalein.';
-      ctrl.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 p-2 rounded-xl border border-rose-200 dark:border-rose-800 cursor-pointer"><input id="a2-danger-chk" type="checkbox" ${a2.dangerNa ? 'checked' : ''} /> Chế độ thử sai: Dùng mẩu Na quá lớn</label>
-        <div class="grid grid-cols-5 gap-1.5"><button data-drop="K" type="button" class="py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">K</button><button data-drop="Na" type="button" class="py-2 rounded-xl bg-pink-600 text-white text-xs font-bold">Na</button><button data-drop="Ca" type="button" class="py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Ca</button><button data-drop="Al" type="button" class="py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Al</button><button data-drop="Fe" type="button" class="py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Fe</button></div>`;
+      ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5"><button data-drop="K" type="button" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold">K</button><button data-drop="Na" type="button" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold">Na</button><button data-drop="Ca" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Ca</button><button data-drop="Al" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Al</button><button data-drop="Fe" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold">Fe</button></div>
+        <label class="flex items-center gap-2 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 cursor-pointer"><input id="a2-danger-chk" type="checkbox" ${a2.dangerNa ? 'checked' : ''} /> Na quá lớn</label>`;
       document.getElementById('a2-danger-chk').addEventListener('change', (e) => { a2.dangerNa = e.target.checked; });
       ctrl.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', () => {
         const m = b.dataset.drop; a2.sample = m; a2.t = 0; a2.pink = 0; markExpRun('a2_tn2');
@@ -718,22 +718,23 @@
     } else if (tab === 'tn3') {
       title.textContent = 'TN3: So sánh Mg, Al, Fe, Cu trong dung dịch HCl';
       obs.textContent = 'Thả đồng loạt 4 ống để so sánh tốc độ bọt H₂; bật "Góc nhìn vi mô" để xem ion H⁺.';
-      ctrl.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Bật "Góc nhìn vi mô" (nguyên tử / ion H⁺)</label>
-        <button id="a2-hcl-all" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold">⚡ Thả đồng loạt 4 ống (Mg, Al, Fe, Cu)</button>
-        <button id="a2-match-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔥 Đưa que diêm thử khí H₂</button>`;
+      ctrl.innerHTML = `<button id="a2-hcl-all" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold">⚡ Thả 4 ống (Mg, Al, Fe, Cu)</button>
+        <button id="a2-match-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔥 Thử khí H₂</button>
+        <label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Vi mô ion</label>`;
       document.getElementById('a2-micro-chk').addEventListener('change', (e) => { a2.micro = e.target.checked; });
       document.getElementById('a2-hcl-all').addEventListener('click', () => { a2.hclDropped = true; markExpRun('a2_tn3'); playSound('fizz'); badge.textContent = 'Mg > Al > Fe > Cu (0)'; obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.'; eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ'; });
       document.getElementById('a2-match-btn').addEventListener('click', () => { if (!a2.hclDropped) { showToast('Hãy thả kim loại vào HCl trước nhé!', 'warn'); return; } a2.matchTested = true; a2.t = 0; playSound('pop'); showToast('BỐP! Tiếng nổ nhỏ chứng tỏ khí thoát ra là H₂!', 'success'); });
     } else if (tab === 'tn4') {
       title.textContent = 'TN4: Phản ứng đẩy kim loại khỏi dung dịch Muối';
       obs.textContent = 'Chọn cặp thí nghiệm để quan sát lớp kim loại mới bám và sự đổi màu dung dịch.';
-      ctrl.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Bật "Góc nhìn vi mô" (ion trao đổi e⁻)</label>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button data-sp="FeCu" type="button" class="py-2 rounded-xl text-xs font-bold border ${a2.saltPair === 'FeCu' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Fe + CuSO₄</button>
-          <button data-sp="CuAg" type="button" class="py-2 rounded-xl text-xs font-bold border ${a2.saltPair === 'CuAg' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Cu + AgNO₃</button>
-          <button data-sp="ZnCu" type="button" class="py-2 rounded-xl text-xs font-bold border ${a2.saltPair === 'ZnCu' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Zn + CuSO₄</button>
-          <button data-sp="CuFe" type="button" class="py-2 rounded-xl text-xs font-bold border ${a2.saltPair === 'CuFe' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Cu + FeSO₄</button>
-        </div><button id="a2-salt-run" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white text-xs font-bold">⚗️ Nhúng thanh kim loại vào muối</button>`;
+      ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5">
+          <button data-sp="FeCu" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'FeCu' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Fe + CuSO₄</button>
+          <button data-sp="CuAg" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'CuAg' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Cu + AgNO₃</button>
+          <button data-sp="ZnCu" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'ZnCu' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Zn + CuSO₄</button>
+          <button data-sp="CuFe" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'CuFe' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Cu + FeSO₄</button>
+        </div>
+        <button id="a2-salt-run" type="button" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white text-xs font-bold">⚗️ Nhúng thanh KL</button>
+        <label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Vi mô ion</label>`;
       document.getElementById('a2-micro-chk').addEventListener('change', (e) => { a2.micro = e.target.checked; });
       ctrl.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => { a2.saltPair = b.dataset.sp; setApp2Tab('tn4'); }));
       document.getElementById('a2-salt-run').addEventListener('click', () => {
