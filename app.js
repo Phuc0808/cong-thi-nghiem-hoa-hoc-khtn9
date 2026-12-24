@@ -698,28 +698,11 @@
     eq.textContent = 'Chưa có phản ứng xảy ra.'; badge.textContent = 'SẴN SÀNG';
     if (tab === 'tn1') {
       title.textContent = 'TN1: Kim loại tác dụng với Phi kim (O₂, Cl₂, S)';
-      obs.textContent = 'Chọn bình khí/bột phi kim rồi bấm đốt thử từng kim loại (có đèn cồn mồi lửa).';
-      ctrl.innerHTML = `<div class="grid grid-cols-3 gap-1.5">${['O2', 'Cl2', 'S'].map((rg) => `<button data-rg="${rg}" type="button" class="py-1.5 rounded-xl text-xs font-bold border ${a2.reagent === rg ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${rg === 'O2' ? 'Khí O₂' : rg === 'Cl2' ? 'Khí Cl₂' : 'Bột S'}</button>`).join('')}</div>
-        ${a2.reagent === 'O2' ? `<label class="flex items-center gap-2 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 p-2 rounded-xl border border-emerald-200 dark:border-emerald-800 cursor-pointer"><input id="a2-water-chk" type="checkbox" ${a2.waterLayer ? 'checked' : ''} /> Có lớp nước bảo vệ đáy bình (An toàn)</label><div class="grid grid-cols-4 gap-1.5"><button data-burn="Mg" type="button" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">🔥 Mg</button><button data-burn="Fe" type="button" class="py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">🔥 Fe</button><button data-burn="Cu" type="button" class="py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">🔥 Cu</button><button data-burn="Au" type="button" class="py-2 rounded-xl bg-yellow-500 text-slate-950 text-xs font-bold">Au</button></div>`
-          : a2.reagent === 'Cl2' ? `<div class="grid grid-cols-3 gap-1.5"><button data-burn="Na" type="button" class="py-2 rounded-xl bg-lime-600 text-white text-xs font-bold">Na + Cl₂</button><button data-burn="Fe" type="button" class="py-2 rounded-xl bg-amber-700 text-white text-xs font-bold">Fe + Cl₂</button><button data-burn="Cu" type="button" class="py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Cu + Cl₂</button></div>`
-          : `<div class="grid grid-cols-3 gap-1.5"><button data-burn="Fe" type="button" class="py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Fe + S</button><button data-burn="Zn" type="button" class="py-2 rounded-xl bg-zinc-600 text-white text-xs font-bold">Zn + S</button><button data-burn="Hg" type="button" class="py-2 rounded-xl bg-yellow-500 text-slate-950 text-xs font-bold">Hg + S (t° thường)</button></div>`}`;
+      obs.textContent = 'Kéo 1 cục kim loại ở khay bên phải thả vào bình, sau đó kéo Đèn cồn đang cháy lại gần để mồi lửa!';
+      ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5">${['O2', 'Cl2', 'S'].map((rg) => `<button data-rg="${rg}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${a2.reagent === rg ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-emerald-400'}">${rg === 'O2' ? 'Khí O₂' : rg === 'Cl2' ? 'Khí Cl₂' : 'Bột S'}</button>`).join('')}</div>
+        ${a2.reagent === 'O2' ? `<label class="flex items-center gap-2 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 cursor-pointer"><input id="a2-water-chk" type="checkbox" ${a2.waterLayer ? 'checked' : ''} /> Có lớp nước bảo vệ đáy bình</label>` : ''}`;
       ctrl.querySelectorAll('[data-rg]').forEach((b) => b.addEventListener('click', () => { a2.reagent = b.dataset.rg; setApp2Tab('tn1'); }));
       const wc = document.getElementById('a2-water-chk'); if (wc) wc.addEventListener('change', (e) => { a2.waterLayer = e.target.checked; if (a2.waterLayer) a2.cracked = false; });
-      ctrl.querySelectorAll('[data-burn]').forEach((b) => b.addEventListener('click', () => {
-        const m = b.dataset.burn; a2.sample = m; a2.t = 0; a2.particles = []; a2.cracked = false;
-        const isRoomTemp = (a2.reagent === 'S' && m === 'Hg') || (a2.reagent === 'O2' && m === 'Au');
-        a2.ignited = isRoomTemp;
-        markExpRun('a2_tn1');
-        if (!isRoomTemp) {
-          obs.textContent = `Đã đưa mẫu ${m} vào ${a2.reagent === 'O2' ? 'bình khí O₂' : a2.reagent === 'Cl2' ? 'bình khí Cl₂' : 'ống bột S'}. Hãy kéo Đèn cồn đang cháy lại gần để mồi lửa!`;
-          eq.textContent = 'Đang chờ mồi lửa...';
-          badge.textContent = 'CHỜ MỒI LỬA 🔥';
-          playSound('chime');
-          return;
-        }
-        if (m === 'Au') { obs.textContent = 'Vàng không phản ứng với oxygen ở cả nhiệt độ cao.'; eq.textContent = 'Au + O₂ → Không phản ứng'; badge.textContent = 'KHÔNG PHẢN ỨNG'; playSound('pop'); }
-        if (m === 'Hg') { obs.textContent = 'Thủy ngân hóa hợp với bột S ngay ở nhiệt độ thường!'; eq.textContent = 'Hg + S → HgS'; badge.textContent = 'PƯ NGAY Ở t° THƯỜNG'; playSound('chime'); }
-      }));
     } else if (tab === 'tn2') {
       title.textContent = 'TN2: Kim loại tác dụng với Nước (+ Phenolphthalein)';
       obs.textContent = 'Thả K, Na, Ca, Al hoặc Fe vào chậu nước có sẵn thuốc thử phenolphthalein.';
