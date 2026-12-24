@@ -1111,10 +1111,11 @@
         const grd = ctx.createRadialGradient(cx, by, 3, cx, by, rad); grd.addColorStop(0, col); grd.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, by, rad, 0, Math.PI * 2); ctx.fill();
         if (Math.random() < (a2.sample === 'Hg' ? 0 : 0.75)) { const ang = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 85; a2.particles.push({ x: cx, y: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, c: col, smoke: a2.reagent === 'Cl2' }); }
-      } else if (a2.sample && !a2.ignited) {
-        // Draw unignited metal piece resting on combustion spoon
+      } else if (a2.sample && (!a2.ignited || (a2.reagent === 'O2' && a2.sample === 'Au'))) {
+        // Draw unignited or non-reacting (Au) metal piece hanging on combustion spoon
         ctx.fillStyle = METAL_PHYS[a2.sample]?.color || '#cbd5e1';
-        ctx.beginPath(); ctx.arc(cx, jy + jh * 0.5, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, jy + jh * 0.5, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center';
         ctx.fillText(a2.sample, cx, jy + jh * 0.5 + 3);
       }
