@@ -592,8 +592,28 @@
     }
   });
 
-  document.getElementById('btn-series-modal').addEventListener('click', openSeriesModal);
-  document.getElementById('btn-handbook').addEventListener('click', () => document.getElementById('modal-handbook').classList.remove('hidden'));
+  function isAntiCheatActive() {
+    return (state.view === 'app1' && a1.tab === 'quiz') || (state.view === 'app2' && a2.tab === 'quiz') || (state.view === 'app3' && (a3.tab === 'tn3' || a3.tab === 'quiz'));
+  }
+  function syncHeaderLocks() {
+    const locked = isAntiCheatActive();
+    ['btn-series-modal', 'btn-handbook'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.disabled = locked;
+      btn.classList.toggle('opacity-40', locked);
+      btn.classList.toggle('cursor-not-allowed', locked);
+      btn.title = locked ? 'Đã khóa khi làm bài' : (id === 'btn-series-modal' ? 'Dãy hoạt động hóa học tương tác' : 'Sổ tay tra cứu nhanh KHTN 9');
+    });
+  }
+  document.getElementById('btn-series-modal').addEventListener('click', () => {
+    if (isAntiCheatActive()) { showToast('🔒 Đã khóa tra cứu Dãy HĐHH khi đang làm bài!', 'warn'); return; }
+    openSeriesModal();
+  });
+  document.getElementById('btn-handbook').addEventListener('click', () => {
+    if (isAntiCheatActive()) { showToast('🔒 Đã khóa Sổ tay khi đang làm bài!', 'warn'); return; }
+    document.getElementById('modal-handbook').classList.remove('hidden');
+  });
   document.getElementById('btn-report').addEventListener('click', openReportModal);
   document.getElementById('btn-print-report').addEventListener('click', () => window.print());
   document.getElementById('btn-deploy-help').addEventListener('click', openShareModal);
@@ -700,7 +720,7 @@
     return `<div class="flex flex-wrap gap-1.5">${keys.map((k) => { const m = METAL_PHYS[k]; return `<button data-mpick="${k}" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition ${cur === k ? activeClass : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-sky-400'}"><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${m.color}"></span>${k}</button>`; }).join('')}</div>`;
   }
   function setApp1Tab(tab) {
-    a1.tab = tab; a1.hits = 0; a1.wire = false; a1.heatOn = false; a1.heatT = 0; a1.circuitClosed = false;
+    a1.tab = tab; if (typeof syncHeaderLocks === 'function') syncHeaderLocks(); a1.hits = 0; a1.wire = false; a1.heatOn = false; a1.heatT = 0; a1.circuitClosed = false;
     document.querySelectorAll('.a1-tab').forEach((b) => { const act = b.dataset.a1 === tab; b.className = `a1-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${act ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`; });
     document.getElementById('app1-lab-area').classList.toggle('hidden', tab === 'quiz');
     document.getElementById('app1-quiz-area').classList.toggle('hidden', tab !== 'quiz');
@@ -834,7 +854,7 @@
     renderStepBox('a3_tn3', 'a3-tn3-poe-box');
   }
   function setApp3Tab(tab) {
-    a3.tab = tab;
+    a3.tab = tab; if (typeof syncHeaderLocks === 'function') syncHeaderLocks();
     const stripCard = document.getElementById('a3-series-strip')?.parentElement;
     if (stripCard) stripCard.classList.toggle('hidden', tab === 'tn3' || tab === 'quiz');
     document.querySelectorAll('.a3-tab').forEach((b) => { const act = b.dataset.a3 === tab; b.className = `a3-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${act ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`; });
@@ -1189,7 +1209,7 @@
   function getA1TraySyms() {
     if (a1.tab === 'tn1') return ['Au', 'Cu', 'Al', 'Fe', 'Pb', 'S'];
     if (a1.tab === 'tn2') return ['Ag', 'Cu', 'Au', 'Al', 'Fe', 'S'];
-    if (a1.tab === 'tn4') return ['Pb', 'Al', 'Ag', 'Cu', 'Fe', 'W'];
+    if (a1.tab === 'tn4') return ['Pb', 'Al', 'Ag', 'Cu', 'Fe', 'Au', 'W'];
     return [];
   }
   function bindA1CanvasDrag() {
@@ -1200,14 +1220,14 @@
     el.addEventListener('pointerdown', (e) => {
       const p = pos(e);
       for (const it of a1Tray) {
-        if (Math.hypot(p.x - it.x, p.y - it.y) <= 26) {
+        if (Math.hypot(p.x - it.x, p.y - it.y) <= 28) {
           dragA1 = { sym: it.sym, x: p.x, y: p.y };
           if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
           return;
         }
       }
       // Toggle collapsed microscopic crystal pill in TN1 (below tray)
-      if (a1.tab === 'tn1' && p.x >= 14 && p.x <= 172 && p.y >= 64 && p.y <= (a1.micro ? 148 : 94)) {
+      if (a1.tab === 'tn1' && p.x >= 14 && p.x <= 172 && p.y >= 64 && p.y <= 96) {
         a1.micro = !a1.micro;
         playSound('chime');
         return;
