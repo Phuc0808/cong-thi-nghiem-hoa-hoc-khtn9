@@ -915,8 +915,8 @@
   function layoutMetalTray(w, h) {
     const syms = getTrayMetalsForA2();
     const isMob = w < 520;
-    const step = isMob ? Math.min(52, (w - 28) / Math.max(1, syms.length)) : Math.min(62, (w - 140) / Math.max(1, syms.length));
-    const startX = isMob ? (w - (syms.length - 1) * step) / 2 : 46;
+    const step = isMob ? Math.min(68, (w - 36) / Math.max(1, syms.length)) : Math.min(72, (w - 140) / Math.max(1, syms.length));
+    const startX = isMob ? (w - (syms.length - 1) * step) / 2 : 48;
     metalTrayItems = syms.map((sym, i) => ({ sym, homeX: startX + i * step, homeY: isMob ? 30 : 36 }));
   }
 
