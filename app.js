@@ -916,20 +916,55 @@
   const a4ResetEl = document.getElementById('a4-reset');
   if (a4ResetEl) a4ResetEl.addEventListener('click', () => setApp4Tab(a4.tab));
 
-  /* ======================== HANDS-ON DRAGGABLE SPIRIT LAMP (POINTER EVENTS) ======================== */
+  /* ======================== HANDS-ON DRAGGABLE SPIRIT LAMP & METAL CHUNKS ======================== */
   const lamp = {
     x: 68, y: 245, on: true, dragging: false, offX: 0, offY: 0, heat: 0,
     didMove: false, downX: 0, downY: 0,
   };
+  let dragMetal = null; // { sym, x, y, offX, offY }
+  let metalTrayItems = []; // [{ sym, x, y, homeX, homeY }]
 
-  function bindSpiritLamp(canvasId, getTarget) {
+  function getTrayMetalsForA2() {
+    if (a2.reagent === 'O2') return ['Mg', 'Fe', 'Cu', 'Au'];
+    if (a2.reagent === 'Cl2') return ['Na', 'Fe', 'Cu'];
+    return ['Fe', 'Zn', 'Hg'];
+  }
+
+  function layoutMetalTray(w, h) {
+    const syms = getTrayMetalsForA2();
+    const tx = Math.max(w - 58, w * 0.84);
+    const startY = 82;
+    const step = Math.min(62, (h - 120) / Math.max(1, syms.length));
+    metalTrayItems = syms.map((sym, i) => ({ sym, homeX: tx, homeY: startY + i * step }));
+  }
+
+  function placeA2MetalSample(m) {
+    a2.sample = m; a2.t = 0; a2.particles = []; a2.cracked = false;
+    const isRoomTemp = (a2.reagent === 'S' && m === 'Hg') || (a2.reagent === 'O2' && m === 'Au');
+    a2.ignited = isRoomTemp;
+    markExpRun('a2_tn1');
+    const obs = document.getElementById('a2-obs');
+    const eq = document.getElementById('a2-eq');
+    const badge = document.getElementById('a2-stage-badge');
+    if (!isRoomTemp) {
+      if (obs) obs.textContent = `Đã đưa mẫu ${m} vào ${a2.reagent === 'O2' ? 'bình khí O₂' : a2.reagent === 'Cl2' ? 'bình khí Cl₂' : 'ống bột S'}. Hãy kéo Đèn cồn đang cháy lại gần để mồi lửa!`;
+      if (eq) eq.textContent = 'Đang chờ mồi lửa...';
+      if (badge) badge.textContent = 'CHỜ MỒI LỬA 🔥';
+      playSound('chime');
+      return;
+    }
+    if (m === 'Au') { if (obs) obs.textContent = 'Vàng (Au) không phản ứng với oxygen ở cả nhiệt độ cao, vẫn treo sáng trong bình.'; if (eq) eq.textContent = 'Au + O₂ → Không phản ứng'; if (badge) badge.textContent = 'KHÔNG PHẢN ỨNG'; playSound('pop'); }
+    if (m === 'Hg') { if (obs) obs.textContent = 'Thủy ngân (Hg) hóa hợp với bột S ngay ở nhiệt độ thường!'; if (eq) eq.textContent = 'Hg + S → HgS'; if (badge) badge.textContent = 'PƯ NGAY Ở t° THƯỜNG'; playSound('chime'); }
+  }
+
+  function bindSpiritLamp(canvasId) {
     const el = document.getElementById(canvasId);
     if (!el || el.dataset.lampBound) return;
     el.dataset.lampBound = '1';
 
     const getPos = (e) => {
       const r = el.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
     };
 
     el.addEventListener('pointerdown', (e) => {
@@ -940,25 +975,48 @@
         lamp.downX = p.x; lamp.downY = p.y;
         lamp.offX = lamp.x - p.x; lamp.offY = lamp.y - p.y;
         if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (a2.tab === 'tn1') {
+        for (const item of metalTrayItems) {
+          if (Math.hypot(p.x - item.homeX, p.y - item.homeY) <= 28) {
+            dragMetal = { sym: item.sym, x: p.x, y: p.y, offX: 0, offY: 0 };
+            if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
       }
     });
 
     el.addEventListener('pointermove', (e) => {
-      if (!lamp.dragging) return;
       const p = getPos(e);
-      if (Math.hypot(p.x - lamp.downX, p.y - lamp.downY) > 6) lamp.didMove = true;
-      const r = el.getBoundingClientRect();
-      lamp.x = Math.max(28, Math.min(r.width - 28, p.x + lamp.offX));
-      lamp.y = Math.max(40, Math.min(r.height - 24, p.y + lamp.offY));
+      if (lamp.dragging) {
+        if (Math.hypot(p.x - lamp.downX, p.y - lamp.downY) > 6) lamp.didMove = true;
+        lamp.x = Math.max(28, Math.min(p.w - 28, p.x + lamp.offX));
+        lamp.y = Math.max(40, Math.min(p.h - 24, p.y + lamp.offY));
+      } else if (dragMetal) {
+        dragMetal.x = Math.max(24, Math.min(p.w - 24, p.x));
+        dragMetal.y = Math.max(24, Math.min(p.h - 24, p.y));
+      }
     });
 
-    const endDrag = () => {
-      if (!lamp.dragging) return;
-      lamp.dragging = false;
-      if (!lamp.didMove) {
-        lamp.on = !lamp.on;
-        playSound(lamp.on ? 'fizz' : 'pop');
-        showToast(lamp.on ? '🔥 Đã bật đèn cồn! Kéo lại gần mẫu để đốt.' : 'Đã tắt đèn cồn.', 'info');
+    const endDrag = (e) => {
+      if (lamp.dragging) {
+        lamp.dragging = false;
+        if (!lamp.didMove) {
+          lamp.on = !lamp.on;
+          playSound(lamp.on ? 'fizz' : 'pop');
+          showToast(lamp.on ? '🔥 Đã bật đèn cồn! Kéo lại gần mẫu để đốt.' : 'Đã tắt đèn cồn.', 'info');
+        }
+      }
+      if (dragMetal) {
+        const p = getPos(e);
+        const cx = p.w * 0.5, cy = p.h * 0.49;
+        if (Math.hypot(p.x - cx, p.y - cy) < 115) {
+          placeA2MetalSample(dragMetal.sym);
+          showToast(`Đã thả ${dragMetal.sym} vào bình!`, 'success');
+        }
+        dragMetal = null;
       }
     };
     el.addEventListener('pointerup', endDrag);
@@ -1101,6 +1159,13 @@
     if (a2.tab === 'tn1') {
       const jw = Math.min(175, w * 0.44), jh = h * 0.64, jx = cx - jw / 2, jy = h * 0.17;
       bindSpiritLamp('canvas-app2');
+      layoutMetalTray(w, h);
+      if (dragMetal && Math.hypot(dragMetal.x - cx, dragMetal.y - (jy + jh * 0.5)) < 115) {
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.roundRect(jx - 6, jy - 6, jw + 12, jh + 12, [14, 14, 24, 24]); ctx.stroke();
+        ctx.restore();
+      }
       if (a2.reagent === 'Cl2') { ctx.fillStyle = 'rgba(190,242,100,0.18)'; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.fill(); }
       if (a2.reagent === 'O2' && a2.waterLayer) { ctx.fillStyle = 'rgba(56,189,248,0.32)'; ctx.fillRect(jx + 4, jy + jh - 24, jw - 8, 20); }
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, jy - 8); ctx.lineTo(cx, jy + jh * 0.5); ctx.stroke();
@@ -1124,6 +1189,24 @@
       if (a2.cracked) { ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx - 28, jy + jh - 32); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx + 30, jy + jh - 26); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.stroke();
       ctx.fillStyle = '#e2e8f0'; ctx.font = '800 13px Inter'; ctx.textAlign = 'center'; ctx.fillText(a2.reagent === 'O2' ? 'Bình khí O₂' : a2.reagent === 'Cl2' ? 'Bình khí Cl₂' : 'Bột Lưu huỳnh (S)', cx, jy + jh + 24);
+      // Draw draggable metal pieces tray on right side
+      metalTrayItems.forEach((item) => {
+        const mc = METAL_PHYS[item.sym]?.color || '#cbd5e1';
+        ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(item.homeX - 28, item.homeY - 22, 56, 44, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(item.homeX, item.homeY - 2, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(item.sym, item.homeX, item.homeY + 1);
+      });
+      if (metalTrayItems.length) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Kéo KL', metalTrayItems[0].homeX, metalTrayItems[0].homeY - 30);
+      }
+      if (dragMetal) {
+        const mc = METAL_PHYS[dragMetal.sym]?.color || '#cbd5e1';
+        ctx.fillStyle = mc; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(dragMetal.x, dragMetal.y, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText(dragMetal.sym, dragMetal.x, dragMetal.y + 4);
+      }
       const needsHeat = a2.sample && !a2.ignited && !(a2.reagent === 'O2' && a2.sample === 'Au');
       drawDraggableLamp(ctx, dt, cx, jy + jh * 0.5, needsHeat, () => {
         a2.ignited = true; a2.t = 0; a2.particles = [];
