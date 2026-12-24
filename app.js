@@ -1072,7 +1072,7 @@
         if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
         return;
       }
-      if (a2.tab === 'tn1') {
+      if (a2.tab === 'tn1' || a2.tab === 'tn2') {
         for (const item of metalTrayItems) {
           if (Math.hypot(p.x - item.homeX, p.y - item.homeY) <= 28) {
             dragMetal = { sym: item.sym, x: p.x, y: p.y, offX: 0, offY: 0 };
