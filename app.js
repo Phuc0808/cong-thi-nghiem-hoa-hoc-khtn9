@@ -1062,12 +1062,18 @@
       ctx.beginPath(); ctx.roundRect(targetX - 40, targetY - 54, 80 * lamp.heat, 8, 4); ctx.fill();
       if (lamp.heat >= 1) {
         lamp.heat = 0;
+        lamp.returning = true;
         if (typeof onIgnite === 'function') onIgnite();
       }
     } else if (needsHeat) {
       lamp.heat = Math.max(0, lamp.heat - dt * 0.8);
       ctx.fillStyle = 'rgba(254,240,138,0.92)'; ctx.font = '700 11px Inter';
       ctx.fillText('🔥 Kéo đèn cồn lại gần để đun!', targetX, 26);
+    }
+    if (lamp.returning && !lamp.dragging) {
+      lamp.x += (68 - lamp.x) * Math.min(1, dt * 6);
+      lamp.y += (245 - lamp.y) * Math.min(1, dt * 6);
+      if (Math.hypot(lamp.x - 68, lamp.y - 245) < 2) { lamp.x = 68; lamp.y = 245; lamp.returning = false; }
     }
     ctx.restore();
   }

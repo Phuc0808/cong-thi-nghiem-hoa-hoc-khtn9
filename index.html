@@ -106,8 +106,8 @@
 
           <form id="student-form" class="flex flex-wrap items-center gap-2">
             <div id="avatar-picker" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl"></div>
-            <input id="input-name" type="text" placeholder="Họ và tên học sinh *" class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40 sm:w-44" />
-            <input id="input-class" type="text" placeholder="Lớp *" class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-24" />
+            <input id="input-name" type="text" placeholder="Họ và tên *" class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-36 xl:w-44" />
+            <input id="input-class" type="text" placeholder="Lớp *" class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-20 xl:w-24" />
             <button id="btn-save-student" type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
               LƯU HỒ SƠ
             </button>
@@ -155,9 +155,7 @@
             <button id="btn-download-cert" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition whitespace-nowrap">
               🎓 Chứng nhận PNG
             </button>
-            <button id="btn-reset-portal" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-[11px] font-bold transition">
-              ↻ Reset
-            </button>
+            <button id="btn-reset-portal" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-[11px] font-bold transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0 0 18.4 18M18.4 9A8 8 0 0 0 5.6 6"/></svg> Reset</button>
           </div>
         </div>
       </div>
@@ -174,7 +172,7 @@
         <div class="grid md:grid-cols-3 gap-4">
           <!-- Card Phòng 1 -->
           <div class="group bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col hover:border-blue-400 hover:-translate-y-0.5 hover:shadow-card transition-all">
-            <div class="p-5 bg-gradient-to-br from-sky-600 to-blue-700 text-white relative overflow-hidden">
+            <div class="p-5 min-h-[124px] flex flex-col justify-center bg-gradient-to-br from-sky-600 to-blue-700 text-white relative overflow-hidden">
               <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
               <div class="flex items-center justify-between gap-3 relative">
                 <div>
@@ -205,7 +203,7 @@
 
           <!-- Card Phòng 2 -->
           <div class="group bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col hover:border-emerald-400 hover:-translate-y-0.5 hover:shadow-card transition-all">
-            <div class="p-5 bg-gradient-to-br from-emerald-600 to-teal-700 text-white relative overflow-hidden">
+            <div class="p-5 min-h-[124px] flex flex-col justify-center bg-gradient-to-br from-emerald-600 to-teal-700 text-white relative overflow-hidden">
               <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
               <div class="flex items-center justify-between gap-3 relative">
                 <div>
@@ -236,7 +234,7 @@
 
           <!-- Card Phòng 3 -->
           <div class="group bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col hover:border-amber-400 hover:-translate-y-0.5 hover:shadow-card transition-all">
-            <div class="p-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white relative overflow-hidden">
+            <div class="p-5 min-h-[124px] flex flex-col justify-center bg-gradient-to-br from-amber-500 to-orange-600 text-white relative overflow-hidden">
               <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
               <div class="flex items-center justify-between gap-3 relative">
                 <div>
@@ -449,7 +447,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
         <h3 class="text-base font-extrabold flex items-center gap-2"><span>⚡</span> Dãy Hoạt Động Hóa Học Tương Tác</h3>
-        <button data-close-modal="modal-series" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
+        <button data-close-modal="modal-series" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
       </div>
       <div id="modal-series-strip" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
       <div id="modal-series-detail" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm space-y-1.5"></div>
@@ -461,7 +459,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
       <div class="flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 pb-2 border-b border-slate-100 dark:border-slate-800">
         <h3 class="text-base font-extrabold flex items-center gap-2"><span>📖</span> Sổ Tay Tra Cứu Nhanh — Chủ Đề Kim Loại KHTN 9</h3>
-        <button data-close-modal="modal-handbook" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
+        <button data-close-modal="modal-handbook" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
       </div>
       <div class="space-y-3.5 text-xs sm:text-sm">
         <div class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800 space-y-1">
@@ -496,7 +494,7 @@
           <h3 id="report-student-title" class="text-lg font-extrabold">Học sinh: Chưa đăng nhập</h3>
           <div id="report-date" class="text-xs text-slate-500"></div>
         </div>
-        <button data-close-modal="modal-report" type="button" aria-label="Đóng" class="no-print w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
+        <button data-close-modal="modal-report" type="button" aria-label="Đóng" class="no-print w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
       </div>
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800">
@@ -525,7 +523,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold flex items-center gap-2"><span>🚀</span> Gửi Cổng Phòng Thí Nghiệm Cho HS</h3>
-        <button data-close-modal="modal-deploy" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
+        <button data-close-modal="modal-deploy" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
       </div>
       <div class="flex flex-col items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
         <div class="relative w-44 h-44 flex items-center justify-center">
