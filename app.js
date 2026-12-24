@@ -695,10 +695,10 @@
     eq.textContent = 'Chưa có phản ứng xảy ra.'; badge.textContent = 'SẴN SÀNG';
     if (tab === 'tn1') {
       title.textContent = 'TN1: Kim loại tác dụng với Phi kim (O₂, Cl₂, S)';
-      obs.textContent = 'Kéo 1 cục kim loại ở khay bên phải thả vào bình, sau đó kéo Đèn cồn đang cháy lại gần để mồi lửa!';
-      ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5">${['O2', 'Cl2', 'S'].map((rg) => `<button data-rg="${rg}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${a2.reagent === rg ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-emerald-400'}">${rg === 'O2' ? 'Khí O₂' : rg === 'Cl2' ? 'Khí Cl₂' : 'Bột S'}</button>`).join('')}</div>
-        ${a2.reagent === 'O2' ? `<label class="flex items-center gap-2 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 cursor-pointer"><input id="a2-water-chk" type="checkbox" ${a2.waterLayer ? 'checked' : ''} /> Có lớp nước bảo vệ đáy bình</label>` : ''}`;
-      ctrl.querySelectorAll('[data-rg]').forEach((b) => b.addEventListener('click', () => { a2.reagent = b.dataset.rg; setApp2Tab('tn1'); }));
+      obs.textContent = 'Chọn bình khí ở góc trên phải, kéo thỏi kim loại ở góc trái thả vào bình, rồi kéo Đèn cồn lại gần để mồi lửa!';
+      ctrl.innerHTML = a2.reagent === 'O2'
+        ? `<label class="flex items-center gap-2 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 cursor-pointer"><input id="a2-water-chk" type="checkbox" ${a2.waterLayer ? 'checked' : ''} /> Có lớp nước bảo vệ đáy bình</label>`
+        : '';
       const wc = document.getElementById('a2-water-chk'); if (wc) wc.addEventListener('change', (e) => { a2.waterLayer = e.target.checked; if (a2.waterLayer) a2.cracked = false; });
     } else if (tab === 'tn2') {
       title.textContent = 'TN2: Kim loại tác dụng với Nước (+ Phenolphthalein)';
@@ -936,6 +936,30 @@
     if (m === 'Hg') { if (obs) obs.textContent = 'Thủy ngân (Hg) hóa hợp với bột S ngay ở nhiệt độ thường!'; if (eq) eq.textContent = 'Hg + S → HgS'; if (badge) badge.textContent = 'PƯ NGAY Ở t° THƯỜNG'; playSound('chime'); }
   }
 
+  let reagentBtnsA2 = [];
+  function drawA2ReagentTabs(ctx, w) {
+    const items = [
+      { k: 'O2', l: 'O₂' },
+      { k: 'Cl2', l: 'Cl₂' },
+      { k: 'S', l: 'Bột S' },
+    ];
+    const bw = 54, bh = 28, gap = 6;
+    const totalW = items.length * bw + (items.length - 1) * gap;
+    const startX = w - totalW - 14;
+    const y = 44;
+    reagentBtnsA2 = items.map((it, i) => ({ k: it.k, l: it.l, x: startX + i * (bw + gap), y, w: bw, h: bh }));
+    reagentBtnsA2.forEach((b) => {
+      const active = a2.reagent === b.k;
+      ctx.fillStyle = active ? '#059669' : 'rgba(15,23,42,0.82)';
+      ctx.strokeStyle = active ? '#34d399' : 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = active ? '#ffffff' : '#cbd5e1';
+      ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(b.l, b.x + b.w / 2, b.y + 18);
+    });
+  }
+
   function bindSpiritLamp(canvasId) {
     const el = document.getElementById(canvasId);
     if (!el || el.dataset.lampBound) return;
@@ -948,6 +972,18 @@
 
     el.addEventListener('pointerdown', (e) => {
       const p = getPos(e);
+      if (a2.tab === 'tn1') {
+        for (const rb of reagentBtnsA2) {
+          if (p.x >= rb.x && p.x <= rb.x + rb.w && p.y >= rb.y && p.y <= rb.y + rb.h) {
+            if (a2.reagent !== rb.k) {
+              a2.reagent = rb.k;
+              setApp2Tab('tn1');
+              playSound('chime');
+            }
+            return;
+          }
+        }
+      }
       if (Math.hypot(p.x - lamp.x, p.y - lamp.y) <= 44) {
         lamp.dragging = true;
         lamp.didMove = false;
@@ -1295,6 +1331,7 @@
       const jw = Math.min(175, w * 0.44), jh = h * 0.64, jx = cx - jw / 2, jy = h * 0.17;
       bindSpiritLamp('canvas-app2');
       layoutMetalTray(w, h);
+      drawA2ReagentTabs(ctx, w);
       if (dragMetal && Math.hypot(dragMetal.x - cx, dragMetal.y - (jy + jh * 0.5)) < 115) {
         ctx.save();
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
