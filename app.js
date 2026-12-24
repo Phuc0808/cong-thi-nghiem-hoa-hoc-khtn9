@@ -928,6 +928,94 @@
   document.querySelectorAll('.a4-tab').forEach((b) => b.addEventListener('click', () => setApp4Tab(b.dataset.a4)));
   document.getElementById('a4-reset').addEventListener('click', () => setApp4Tab(a4.tab));
 
+  /* ======================== HANDS-ON DRAGGABLE SPIRIT LAMP (POINTER EVENTS) ======================== */
+  const lamp = {
+    x: 68, y: 245, on: true, dragging: false, offX: 0, offY: 0, heat: 0,
+    didMove: false, downX: 0, downY: 0,
+  };
+
+  function bindSpiritLamp(canvasId, getTarget) {
+    const el = document.getElementById(canvasId);
+    if (!el || el.dataset.lampBound) return;
+    el.dataset.lampBound = '1';
+
+    const getPos = (e) => {
+      const r = el.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      const p = getPos(e);
+      if (Math.hypot(p.x - lamp.x, p.y - lamp.y) <= 44) {
+        lamp.dragging = true;
+        lamp.didMove = false;
+        lamp.downX = p.x; lamp.downY = p.y;
+        lamp.offX = lamp.x - p.x; lamp.offY = lamp.y - p.y;
+        if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      }
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!lamp.dragging) return;
+      const p = getPos(e);
+      if (Math.hypot(p.x - lamp.downX, p.y - lamp.downY) > 6) lamp.didMove = true;
+      const r = el.getBoundingClientRect();
+      lamp.x = Math.max(28, Math.min(r.width - 28, p.x + lamp.offX));
+      lamp.y = Math.max(40, Math.min(r.height - 24, p.y + lamp.offY));
+    });
+
+    const endDrag = () => {
+      if (!lamp.dragging) return;
+      lamp.dragging = false;
+      if (!lamp.didMove) {
+        lamp.on = !lamp.on;
+        playSound(lamp.on ? 'fizz' : 'pop');
+        showToast(lamp.on ? '🔥 Đã bật đèn cồn! Kéo lại gần mẫu để đốt.' : 'Đã tắt đèn cồn.', 'info');
+      }
+    };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  }
+
+  function drawDraggableLamp(ctx, dt, targetX, targetY, needsHeat, onIgnite) {
+    // Base & wick
+    ctx.save();
+    ctx.fillStyle = lamp.dragging ? '#94a3b8' : '#64748b';
+    ctx.strokeStyle = lamp.on ? '#fbbf24' : 'rgba(226,232,240,0.45)';
+    ctx.lineWidth = lamp.dragging ? 2.5 : 1.5;
+    ctx.beginPath(); ctx.roundRect(lamp.x - 22, lamp.y - 10, 44, 34, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(lamp.x - 5, lamp.y - 20, 10, 10);
+
+    if (lamp.on) {
+      const fl = 1 + Math.sin(performance.now() * 0.022) * 0.15;
+      ctx.fillStyle = 'rgba(249,115,22,0.88)';
+      ctx.beginPath(); ctx.ellipse(lamp.x, lamp.y - 34, 9, 17 * fl, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.ellipse(lamp.x, lamp.y - 30, 4.5, 9 * fl, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(lamp.on ? 'Kéo Đèn cồn' : 'Bấm để bật', lamp.x, lamp.y + 38);
+
+    // Heating progress bar when near target
+    const dist = Math.hypot(lamp.x - targetX, (lamp.y - 34) - targetY);
+    if (needsHeat && lamp.on && dist < 85) {
+      lamp.heat = Math.min(1, lamp.heat + dt * 1.1);
+      ctx.fillStyle = 'rgba(15,23,42,0.85)';
+      ctx.beginPath(); ctx.roundRect(targetX - 42, targetY - 56, 84, 12, 6); ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.roundRect(targetX - 40, targetY - 54, 80 * lamp.heat, 8, 4); ctx.fill();
+      if (lamp.heat >= 1) {
+        lamp.heat = 0;
+        if (typeof onIgnite === 'function') onIgnite();
+      }
+    } else if (needsHeat) {
+      lamp.heat = Math.max(0, lamp.heat - dt * 0.8);
+      ctx.fillStyle = 'rgba(254,240,138,0.92)'; ctx.font = '700 11px Inter';
+      ctx.fillText('🔥 Kéo đèn cồn lại gần để đun!', targetX, 26);
+    }
+    ctx.restore();
+  }
+
   /* ======================== CANVAS RENDERERS ======================== */
   let c1 = null, c2 = null, c3 = null, c4 = null;
   function setupCanvas(id) {
@@ -1024,15 +1112,7 @@
     ctx.clearRect(0, 0, w, h); const cx = w * 0.5;
     if (a2.tab === 'tn1') {
       const jw = Math.min(175, w * 0.44), jh = h * 0.64, jx = cx - jw / 2, jy = h * 0.17;
-      // Đèn cồn mồi lửa bên trái
-      const lx = Math.max(42, jx - 62), ly = h * 0.72;
-      ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(lx - 22, ly, 44, 34, 8); ctx.fill();
-      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(lx - 5, ly - 10, 10, 10);
-      const fl = 1 + Math.sin(performance.now() * 0.022) * 0.15;
-      ctx.fillStyle = 'rgba(249,115,22,0.85)'; ctx.beginPath(); ctx.ellipse(lx, ly - 24, 9, 17 * fl, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(lx, ly - 20, 4.5, 9 * fl, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('Đèn cồn', lx, ly + 48);
-
+      bindSpiritLamp('canvas-app2');
       if (a2.reagent === 'Cl2') { ctx.fillStyle = 'rgba(190,242,100,0.18)'; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.fill(); }
       if (a2.reagent === 'O2' && a2.waterLayer) { ctx.fillStyle = 'rgba(56,189,248,0.32)'; ctx.fillRect(jx + 4, jy + jh - 24, jw - 8, 20); }
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, jy - 8); ctx.lineTo(cx, jy + jh * 0.5); ctx.stroke();
@@ -1049,6 +1129,12 @@
       if (a2.cracked) { ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx - 28, jy + jh - 32); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx + 30, jy + jh - 26); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.stroke();
       ctx.fillStyle = '#e2e8f0'; ctx.font = '800 13px Inter'; ctx.textAlign = 'center'; ctx.fillText(a2.reagent === 'O2' ? 'Bình khí O₂' : a2.reagent === 'Cl2' ? 'Bình khí Cl₂' : 'Bột Lưu huỳnh (S)', cx, jy + jh + 24);
+      drawDraggableLamp(ctx, dt, cx, jy + jh * 0.5, !a2.sample, () => {
+        const autoSample = a2.reagent === 'S' ? 'Fe' : 'Mg';
+        a2.sample = autoSample; a2.t = 0; a2.particles = []; markExpRun('a2_tn1'); playSound('fizz');
+        showToast(`🔥 Đã mồi lửa thành công phản ứng ${autoSample} + ${a2.reagent}!`, 'success');
+        document.getElementById('a2-stage-badge').textContent = `ĐANG ĐỐT ${autoSample} TRONG ${a2.reagent}`;
+      });
     } else if (a2.tab === 'tn2') {
       const bw = Math.min(315, w * 0.78), bh = h * 0.44, bx = cx - bw / 2, by = h * 0.35;
       if (['K', 'Na', 'Ca'].includes(a2.sample)) { a2.t += dt; a2.pink = Math.min(1, a2.pink + dt * 0.38); }

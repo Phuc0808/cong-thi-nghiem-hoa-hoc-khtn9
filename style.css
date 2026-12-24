@@ -10,6 +10,15 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -24px 48px rgba(0, 0, 0, 0.45);
 }
 
+.lab-stage canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.lab-stage canvas:active {
+  cursor: grabbing;
+}
+
 .glass-header {
   background: linear-gradient(90deg, rgba(29, 78, 216, 0.92), rgba(67, 56, 202, 0.92), rgba(126, 34, 206, 0.92));
   backdrop-filter: blur(14px);
