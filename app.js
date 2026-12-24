@@ -37,13 +37,12 @@
       a1_tn1: false, a1_tn2: false, a1_tn3: false, a1_tn4: false,
       a2_tn1: false, a2_tn2: false, a2_tn3: false, a2_tn4: false,
       a3_tn1: false, a3_tn2: false, a3_tn3: false,
-      a4_tn1: false, a4_tn2: false, a4_tn3: false,
     },
     expSteps: {},
     quizAnswers: {},
     roomLinks: {
       home: [{ id: 'sample1', title: 'Sổ tay Bảng tuần hoàn (Mẫu)', url: 'https://ptable.com/?lang=vi', tag: '📄 Tài liệu' }],
-      app1: [], app2: [], app3: [], app4: [],
+      app1: [], app2: [], app3: [],
     },
   };
 
@@ -325,10 +324,9 @@
   /* ======================== NAVIGATION & PROGRESS RINGS ======================== */
   const VIEW_META = {
     home: { kicker: 'CỔNG PHÒNG THÍ NGHIỆM ẢO • KHTN 9 • TẠO BỞI CÔ THANH HƯƠNG', title: 'CHỦ ĐỀ KIM LOẠI' },
-    app1: { kicker: 'PHÒNG 1 / 4 • TÍNH CHẤT VẬT LÍ', title: 'TÍNH CHẤT VẬT LÍ CỦA KIM LOẠI' },
-    app2: { kicker: 'PHÒNG 2 / 4 • TÍNH CHẤT HÓA HỌC', title: 'TÍNH CHẤT HÓA HỌC CỦA KIM LOẠI' },
-    app3: { kicker: 'PHÒNG 3 / 4 • DÃY HOẠT ĐỘNG', title: 'MỨC ĐỘ HOẠT ĐỘNG HÓA HỌC' },
-    app4: { kicker: 'PHÒNG 4 / 4 • LUYỆN KIM', title: 'TÁCH KIM LOẠI (LUYỆN KIM)' },
+    app1: { kicker: 'PHÒNG 1 / 3 • TÍNH CHẤT VẬT LÍ', title: 'TÍNH CHẤT VẬT LÍ CỦA KIM LOẠI' },
+    app2: { kicker: 'PHÒNG 2 / 3 • TÍNH CHẤT HÓA HỌC', title: 'TÍNH CHẤT HÓA HỌC CỦA KIM LOẠI' },
+    app3: { kicker: 'PHÒNG 3 / 3 • DÃY HOẠT ĐỘNG', title: 'MỨC ĐỘ HOẠT ĐỘNG HÓA HỌC' },
   };
 
   function openView(viewId) {
@@ -362,33 +360,30 @@
     const a1Done = ['a1_tn1', 'a1_tn2', 'a1_tn3', 'a1_tn4'].filter((k) => d[k]).length;
     const a2Done = ['a2_tn1', 'a2_tn2', 'a2_tn3', 'a2_tn4'].filter((k) => d[k]).length;
     const a3Done = ['a3_tn1', 'a3_tn2', 'a3_tn3'].filter((k) => d[k]).length;
-    const a4Done = ['a4_tn1', 'a4_tn2', 'a4_tn3'].filter((k) => d[k]).length;
-    const totalExp = a1Done + a2Done + a3Done + a4Done;
+    const totalExp = a1Done + a2Done + a3Done;
     let totalCorrect = 0;
-    [...QUIZZES.app1, ...QUIZZES.app2, ...QUIZZES.app3, ...QUIZZES.app4].forEach((q) => { if (state.quizAnswers[q.id] === q.ans) totalCorrect++; });
-    const badges = (a1Done >= 2 ? 1 : 0) + (a2Done >= 2 ? 1 : 0) + (a3Done >= 2 ? 1 : 0) + (a4Done >= 2 ? 1 : 0);
+    [...QUIZZES.app1, ...QUIZZES.app2, ...QUIZZES.app3].forEach((q) => { if (state.quizAnswers[q.id] === q.ans) totalCorrect++; });
+    const badges = (a1Done >= 2 ? 1 : 0) + (a2Done >= 2 ? 1 : 0) + (a3Done >= 2 ? 1 : 0);
 
-    document.getElementById('stat-total-exp').textContent = `${totalExp} / 14`;
-    document.getElementById('stat-total-exp-pct').textContent = `${Math.round((totalExp / 14) * 100)}%`;
-    document.getElementById('bar-total-exp').style.width = `${(totalExp / 14) * 100}%`;
-    document.getElementById('stat-total-quiz').textContent = `${totalCorrect} / 20 câu`;
-    document.getElementById('bar-total-quiz').style.width = `${(totalCorrect / 20) * 100}%`;
-    document.getElementById('stat-total-badges').textContent = `${badges} / 4`;
+    document.getElementById('stat-total-exp').textContent = `${totalExp} / 11`;
+    document.getElementById('stat-total-exp-pct').textContent = `${Math.round((totalExp / 11) * 100)}%`;
+    document.getElementById('bar-total-exp').style.width = `${(totalExp / 11) * 100}%`;
+    document.getElementById('stat-total-quiz').textContent = `${totalCorrect} / 15 câu`;
+    document.getElementById('bar-total-quiz').style.width = `${(totalCorrect / 15) * 100}%`;
+    document.getElementById('stat-total-badges').textContent = `${badges} / 3`;
 
     document.getElementById('badge-app1-status').textContent = `${a1Done}/4`;
     document.getElementById('badge-app2-status').textContent = `${a2Done}/4`;
     document.getElementById('badge-app3-status').textContent = `${a3Done}/3`;
-    document.getElementById('badge-app4-status').textContent = `${a4Done}/3`;
     setRing('ring-app1', a1Done, 4);
     setRing('ring-app2', a2Done, 4);
     setRing('ring-app3', a3Done, 3);
-    setRing('ring-app4', a4Done, 3);
   }
 
   /* ======================== CERTIFICATE PNG GENERATOR ======================== */
   function downloadCertificatePng() {
     const d = state.doneExps;
-    const totalExp = Object.values(d).filter(Boolean).length;
+    const totalExp = ['a1_tn1', 'a1_tn2', 'a1_tn3', 'a1_tn4', 'a2_tn1', 'a2_tn2', 'a2_tn3', 'a2_tn4', 'a3_tn1', 'a3_tn2', 'a3_tn3'].filter((k) => d[k]).length;
     if (!state.student.loggedIn || !state.student.name || !state.student.cls) {
       showToast('Hãy nhập Họ tên và Lớp trước khi tải giấy chứng nhận nhé!', 'warn');
       return;
@@ -397,7 +392,7 @@
       showToast('Hãy hoàn thành ít nhất 1 thí nghiệm trước khi tải giấy chứng nhận!', 'warn');
       return;
     }
-    const totalCorrect = [...QUIZZES.app1, ...QUIZZES.app2, ...QUIZZES.app3, ...QUIZZES.app4].filter((q) => state.quizAnswers[q.id] === q.ans).length;
+    const totalCorrect = [...QUIZZES.app1, ...QUIZZES.app2, ...QUIZZES.app3].filter((q) => state.quizAnswers[q.id] === q.ans).length;
     const stuName = state.student.name;
     const stuCls = state.student.cls;
     const dateStr = new Date().toLocaleDateString('vi-VN');
@@ -434,9 +429,9 @@
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(180, 468, 840, 130, 20); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#0f172a'; ctx.font = '800 32px Inter, Arial, sans-serif';
-    ctx.fillText(`🧪 ${totalExp} / 14 Thí nghiệm`, 410, 542);
+    ctx.fillText(`🧪 ${totalExp} / 11 Thí nghiệm`, 410, 542);
     ctx.fillStyle = '#059669';
-    ctx.fillText(`🏆 ${totalCorrect} / 20 Câu trắc nghiệm`, 790, 542);
+    ctx.fillText(`🏆 ${totalCorrect} / 15 Câu trắc nghiệm`, 790, 542);
 
     // Footer
     ctx.fillStyle = '#475569'; ctx.font = '600 22px Inter, Arial, sans-serif';
@@ -484,23 +479,20 @@
     const a1Done = ['a1_tn1', 'a1_tn2', 'a1_tn3', 'a1_tn4'].filter((k) => d[k]).length;
     const a2Done = ['a2_tn1', 'a2_tn2', 'a2_tn3', 'a2_tn4'].filter((k) => d[k]).length;
     const a3Done = ['a3_tn1', 'a3_tn2', 'a3_tn3'].filter((k) => d[k]).length;
-    const a4Done = ['a4_tn1', 'a4_tn2', 'a4_tn3'].filter((k) => d[k]).length;
     const q1 = QUIZZES.app1.filter((q) => state.quizAnswers[q.id] === q.ans).length;
     const q2 = QUIZZES.app2.filter((q) => state.quizAnswers[q.id] === q.ans).length;
     const q3 = QUIZZES.app3.filter((q) => state.quizAnswers[q.id] === q.ans).length;
-    const q4 = QUIZZES.app4.filter((q) => state.quizAnswers[q.id] === q.ans).length;
-    const badges = (a1Done >= 2 ? 1 : 0) + (a2Done >= 2 ? 1 : 0) + (a3Done >= 2 ? 1 : 0) + (a4Done >= 2 ? 1 : 0);
+    const badges = (a1Done >= 2 ? 1 : 0) + (a2Done >= 2 ? 1 : 0) + (a3Done >= 2 ? 1 : 0);
 
     document.getElementById('report-student-title').textContent = state.student.name ? `${state.student.avatar} ${state.student.name} — Lớp ${state.student.cls}` : 'Học sinh: Chưa đăng nhập';
     document.getElementById('report-date').textContent = `Ngày xuất phiếu: ${new Date().toLocaleString('vi-VN')}`;
-    document.getElementById('report-exp').textContent = `${a1Done + a2Done + a3Done + a4Done}/14`;
-    document.getElementById('report-quiz').textContent = `${q1 + q2 + q3 + q4}/20`;
-    document.getElementById('report-badges').textContent = `${badges}/4`;
+    document.getElementById('report-exp').textContent = `${a1Done + a2Done + a3Done}/11`;
+    document.getElementById('report-quiz').textContent = `${q1 + q2 + q3}/15`;
+    document.getElementById('report-badges').textContent = `${badges}/3`;
     document.getElementById('report-breakdown').innerHTML = `
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><strong>Phòng 1:</strong> Tính chất vật lí KL</span><span>${a1Done}/4 TN • Quiz ${q1}/5</span></div>
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><strong>Phòng 2:</strong> Tính chất hóa học KL</span><span>${a2Done}/4 TN • Quiz ${q2}/5</span></div>
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><strong>Phòng 3:</strong> Mức độ hoạt động HH</span><span>${a3Done}/3 TN • Quiz ${q3}/5</span></div>
-      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><strong>Phòng 4:</strong> Tách kim loại</span><span>${a4Done}/3 TN • Quiz ${q4}/5</span></div>
     `;
     document.getElementById('modal-report').classList.remove('hidden');
   }
@@ -555,7 +547,6 @@
     } else if (e.key.toLowerCase() === 'r') {
       if (state.view === 'app1' && a1.tab !== 'quiz') setApp1Tab(a1.tab);
       if (state.view === 'app2' && a2.tab !== 'quiz') setApp2Tab(a2.tab);
-      if (state.view === 'app4' && a4.tab !== 'quiz') setApp4Tab(a4.tab);
     }
   });
 
@@ -599,7 +590,7 @@
     saveState(); renderProfile(); playSound('chime'); showToast('Đã vào nhanh! Chọn phòng để thực hành.', 'success');
   });
 
-  const ROOM_LINK_LABELS = { home: 'Cổng Phòng Thí Nghiệm', app1: 'Phòng 1', app2: 'Phòng 2', app3: 'Phòng 3', app4: 'Phòng 4' };
+  const ROOM_LINK_LABELS = { home: 'Cổng Phòng Thí Nghiệm', app1: 'Phòng 1', app2: 'Phòng 2', app3: 'Phòng 3' };
   function renderRoomLinks(roomKey) {
     const container = document.getElementById(`room-links-${roomKey}`); if (!container) return;
     const list = state.roomLinks[roomKey] || [], label = ROOM_LINK_LABELS[roomKey] || roomKey;
@@ -640,7 +631,7 @@
       grid.appendChild(card);
     });
   }
-  function renderAllRoomLinks() { ['home', 'app1', 'app2', 'app3', 'app4'].forEach(renderRoomLinks); }
+  function renderAllRoomLinks() { ['home', 'app1', 'app2', 'app3'].forEach(renderRoomLinks); }
 
   /* ======================== PHÒNG 1 LOGIC ======================== */
   const a1 = { tab: 'tn1', metal: 'Au', hits: 0, hammerAnim: 0, wire: false, micro: true, circuitClosed: false, eOffset: 0, heatOn: false, heatT: 0, lightAngle: 35, furnaceT: 25 };
@@ -1017,7 +1008,7 @@
   }
 
   /* ======================== CANVAS RENDERERS ======================== */
-  let c1 = null, c2 = null, c3 = null, c4 = null;
+  let c1 = null, c2 = null, c3 = null;
   function setupCanvas(id) {
     const el = document.getElementById(id); if (!el) return null;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
@@ -1026,7 +1017,7 @@
     const ctx = el.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w: r.width, h: r.height };
   }
-  function resizeCanvases() { c1 = setupCanvas('canvas-app1'); c2 = setupCanvas('canvas-app2'); c3 = setupCanvas('canvas-app3'); c4 = setupCanvas('canvas-app4'); }
+  function resizeCanvases() { c1 = setupCanvas('canvas-app1'); c2 = setupCanvas('canvas-app2'); c3 = setupCanvas('canvas-app3'); }
   window.addEventListener('resize', resizeCanvases);
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvases, 180));
 
@@ -1264,7 +1255,6 @@
     if (state.view === 'app1' && c1) drawApp1(c1.ctx, c1.w, c1.h, dt);
     if (state.view === 'app2' && c2) drawApp2(c2.ctx, c2.w, c2.h, dt);
     if (state.view === 'app3' && c3 && a3.tab === 'tn1') drawApp3(c3.ctx, c3.w, c3.h, dt);
-    if (state.view === 'app4' && c4) drawApp4(c4.ctx, c4.w, c4.h, dt);
     requestAnimationFrame(tick);
   }
 
@@ -1282,14 +1272,13 @@
     renderStepBox(`a2_${a2.tab === 'quiz' ? 'tn1' : a2.tab}`, 'a2-poe-box');
     renderStepBox('a3_tn1', 'a3-tn1-poe-box'); renderStepBox('a3_tn2', 'a3-tn2-poe-box');
     if (document.getElementById('a3-tn3-poe-box')) renderStepBox('a3_tn3', 'a3-tn3-poe-box');
-    renderStepBox(`a4_${a4.tab === 'quiz' ? 'tn1' : a4.tab}`, 'a4-poe-box');
-    showToast('Đã đặt lại tiến độ thực hành của cả 4 Phòng!', 'info');
+    showToast('Đã đặt lại tiến độ thực hành của cả 3 Phòng!', 'info');
   });
 
   window.addEventListener('load', () => {
     applyTheme(); renderProfile(); renderAllRoomLinks(); updateDashboardStats(); renderApp3Strip();
     preloadQrCode();
-    setApp1Tab('tn1'); setApp2Tab('tn1'); setApp3Tab('tn1'); setApp4Tab('tn1');
-    openView(state.view || 'home'); requestAnimationFrame(tick);
+    setApp1Tab('tn1'); setApp2Tab('tn1'); setApp3Tab('tn1');
+    openView(state.view === 'app4' ? 'home' : (state.view || 'home')); requestAnimationFrame(tick);
   });
 })();
