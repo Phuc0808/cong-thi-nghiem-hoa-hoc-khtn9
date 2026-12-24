@@ -917,7 +917,8 @@
     requestAnimationFrame(resizeCanvases);
   }
   document.querySelectorAll('.a4-tab').forEach((b) => b.addEventListener('click', () => setApp4Tab(b.dataset.a4)));
-  document.getElementById('a4-reset').addEventListener('click', () => setApp4Tab(a4.tab));
+  const a4ResetEl = document.getElementById('a4-reset');
+  if (a4ResetEl) a4ResetEl.addEventListener('click', () => setApp4Tab(a4.tab));
 
   /* ======================== HANDS-ON DRAGGABLE SPIRIT LAMP (POINTER EVENTS) ======================== */
   const lamp = {
