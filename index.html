@@ -47,7 +47,7 @@
         </div>
         <div class="min-w-0 flex-1">
           <div id="header-kicker" class="text-[9px] sm:text-[11px] font-semibold tracking-wider uppercase text-blue-100/90 leading-tight">
-            CỔNG PHÒNG THÍ NGHIỆM ẢO • KHTN 9<span class="hidden sm:inline"> • </span><br class="sm:hidden" />TẠO BỞI CÔ THANH HƯƠNG
+            CỔNG PHÒNG THÍ NGHIỆM ẢO • KHTN 9<span class="hidden sm:inline"> • </span><br class="sm:hidden" />TẠO BỞI CÔ THANH HƯƠNG • 1
           </div>
           <h1 id="header-title" class="text-xs sm:text-lg font-extrabold tracking-tight truncate">
             CHỦ ĐỀ KIM LOẠI
@@ -97,37 +97,31 @@
     <!-- ==================== VIEW 0: PORTAL HOME ==================== -->
     <section id="view-home" class="app-view space-y-5">
 
-      <!-- Thẻ Đăng nhập 1 lần dùng chung (tự ẩn sau khi đăng nhập) -->
-      <div id="student-login-card" class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-100 to-blue-100 dark:from-indigo-950 dark:to-blue-950 flex items-center justify-center text-2xl shrink-0 border border-indigo-200/60 dark:border-indigo-800">👩‍🔬</div>
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold">Đăng nhập 1 lần — Dùng chung cho cả 3 Phòng</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Họ tên, lớp và tiến độ thực hành được đồng bộ tự động. Sau khi lưu, khung này sẽ tự ẩn cho gọn.</p>
-            </div>
+      <!-- Thẻ Đăng nhập 1 dòng gọn gàng (tự ẩn sau khi đăng nhập) -->
+      <div id="student-login-card" class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 sm:px-4 sm:py-3">
+        <form id="student-form" class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="avatar-picker" class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl"></div>
           </div>
-
-          <form id="student-form" class="flex flex-wrap items-center gap-2">
-            <div id="avatar-picker" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl"></div>
-            <input id="input-name" type="text" placeholder="Họ và tên *" class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-36 xl:w-44" />
-            <input id="input-class" type="text" placeholder="Lớp *" class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-20 xl:w-24" />
-            <button id="btn-save-student" type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          <div class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-2 min-w-0 justify-end">
+            <input id="input-name" type="text" placeholder="Họ và tên *" class="px-3 py-1.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 min-w-[130px] max-w-[220px]" />
+            <input id="input-class" type="text" placeholder="Lớp *" class="px-3 py-1.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-20 shrink-0" />
+            <button id="btn-save-student" type="submit" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition btn-primary-cta shrink-0">
               LƯU HỒ SƠ
             </button>
-            <button id="btn-quick-guest" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+            <button id="btn-quick-guest" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition shrink-0">
               Vào nhanh
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
 
       <!-- Thanh thống kê tiến độ tổng quan -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center gap-3.5 shadow-soft">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center gap-3.5 shadow-soft" title="Mỗi thí nghiệm được tính hoàn thành khi bạn bấm chạy/thực hành ít nhất 1 lần">
           <div class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl">🧪</div>
           <div class="flex-1 min-w-0">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Thí nghiệm đã thực hành</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Thí nghiệm đã thực hành <span class="opacity-70" title="Chạy thí nghiệm ít nhất 1 lần để được tính">(?)</span></div>
             <div class="flex items-baseline gap-2">
               <div id="stat-total-exp" class="text-xl font-extrabold text-slate-900 dark:text-white">0 / 11</div>
               <div id="stat-total-exp-pct" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">0%</div>
@@ -199,7 +193,16 @@
                 <li>• Đun 4 thanh dẫn nhiệt (Cu &gt; Al &gt; Fe)</li>
                 <li>• Ánh kim &amp; lò nung nóng chảy + 5 câu Quiz</li>
               </ul>
-              <button data-open-app="app1" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white text-sm font-bold shadow-sm transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <span id="mini-text-app1" class="lab-card-progress-text">0/4 TN • 0/5 Quiz</span>
+                  <span id="mini-pct-app1" class="lab-card-progress-text text-sky-600 dark:text-sky-400">0%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="mini-bar-app1" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-full transition-all duration-500" style="width:0%"></div>
+                </div>
+              </div>
+              <button data-open-app="app1" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white text-sm font-bold shadow-sm transition btn-primary-cta">
                 Vào Phòng Thí Nghiệm 1 →
               </button>
             </div>
@@ -230,7 +233,16 @@
                 <li>• So sánh Mg, Al, Fe, Cu trong HCl + thử khí H₂</li>
                 <li>• Phản ứng đẩy muối + góc nhìn vi mô + 5 câu Quiz</li>
               </ul>
-              <button data-open-app="app2" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-sm transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <span id="mini-text-app2" class="lab-card-progress-text">0/4 TN • 0/5 Quiz</span>
+                  <span id="mini-pct-app2" class="lab-card-progress-text text-emerald-600 dark:text-emerald-400">0%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="mini-bar-app2" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-500" style="width:0%"></div>
+                </div>
+              </div>
+              <button data-open-app="app2" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-sm transition btn-primary-cta">
                 Vào Phòng Thí Nghiệm 2 →
               </button>
             </div>
@@ -261,13 +273,37 @@
                 <li>• Ma trận 16 ô kiểm chứng phản ứng đẩy muối</li>
                 <li>• Game chạm sắp xếp dãy 3 cấp độ + 5 câu Quiz</li>
               </ul>
-              <button data-open-app="app3" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-sm font-bold shadow-sm transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  <span id="mini-text-app3" class="lab-card-progress-text">0/3 TN • 0/5 Quiz</span>
+                  <span id="mini-pct-app3" class="lab-card-progress-text text-amber-600 dark:text-amber-400">0%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="mini-bar-app3" class="h-full bg-gradient-to-r from-amber-500 to-orange-600 rounded-full transition-all duration-500" style="width:0%"></div>
+                </div>
+              </div>
+              <button data-open-app="app3" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-sm font-bold shadow-sm transition btn-primary-cta">
                 Vào Phòng Thí Nghiệm 3 →
               </button>
             </div>
           </div>
 
         </div>
+      </div>
+
+      <!-- Thử thách: Nhận biết 4 lọ kim loại mất nhãn -->
+      <div class="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 rounded-2xl p-4 sm:p-5 text-white shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center text-2xl shrink-0">🕵️</div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-purple-100">THỬ THÁCH TỔNG HỢP • MINI-GAME</div>
+            <h3 class="text-sm sm:text-base font-extrabold">Nhận biết 4 lọ kim loại mất nhãn (A, B, C, D)</h3>
+            <p class="text-xs text-purple-100/90">Dùng thuốc thử (H₂O, HCl, CuSO₄, AgNO₃) để thử nghiệm và đoán đúng cả 4 kim loại!</p>
+          </div>
+        </div>
+        <button id="btn-open-mystery" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-purple-700 hover:bg-purple-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
+          Chơi ngay →
+        </button>
       </div>
 
       <div id="room-links-home"></div>
@@ -294,7 +330,10 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 id="a1-exp-title" class="text-sm sm:text-base font-extrabold">TN1: Tính dẻo</h3>
-            <button id="a1-reset" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800 transition">↻ Làm lại</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-projector-toggle class="projector-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition" title="Bật/tắt chế độ trình chiếu lớp học">🖥️ Trình chiếu</button>
+              <button id="a1-reset" type="button" class="btn-secondary-ghost px-3 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800 transition"><svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0 0 18.4 18M18.4 9A8 8 0 0 0 5.6 6"/></svg>Làm lại</button>
+            </div>
           </div>
           <div id="a1-controls" class="flex flex-wrap items-center gap-2"></div>
           <div class="lab-stage relative rounded-2xl overflow-hidden border border-slate-700/80">
@@ -303,7 +342,7 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
             <p id="a1-obs" class="leading-relaxed text-sky-100"></p>
-            <div id="a1-eq" class="font-mono text-xs text-sky-300 shrink-0">Chọn mẫu thử để xem thông số.</div>
+            <div id="a1-eq" class="chem-eq font-mono text-xs text-sky-300 shrink-0">Chọn mẫu thử để xem thông số.</div>
           </div>
         </div>
       </div>
@@ -333,7 +372,10 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 id="a2-exp-title" class="text-sm sm:text-base font-extrabold">TN1: Đốt kim loại trong O₂ / Phi kim</h3>
-            <button id="a2-reset" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800 transition">↻ Làm lại</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-projector-toggle class="projector-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition" title="Bật/tắt chế độ trình chiếu lớp học">🖥️ Trình chiếu</button>
+              <button id="a2-reset" type="button" class="btn-secondary-ghost px-3 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800 transition"><svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0 0 18.4 18M18.4 9A8 8 0 0 0 5.6 6"/></svg>Làm lại</button>
+            </div>
           </div>
           <div id="a2-controls" class="flex flex-wrap items-center gap-2"></div>
           <div class="lab-stage relative rounded-2xl overflow-hidden border border-slate-700/80">
@@ -342,7 +384,7 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
             <p id="a2-obs" class="leading-relaxed text-emerald-100"></p>
-            <div id="a2-eq" class="font-mono text-xs text-emerald-300 shrink-0">Chưa có phản ứng xảy ra.</div>
+            <div id="a2-eq" class="chem-eq font-mono text-xs text-emerald-300 shrink-0">Chưa có phản ứng xảy ra.</div>
           </div>
         </div>
       </div>
@@ -385,7 +427,10 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm sm:text-base font-extrabold">TN1: So sánh tốc độ thoát khí H₂ (4 ống nghiệm)</h3>
-            <button id="a3-race-reset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold transition">↻ Làm lại</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-projector-toggle class="projector-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition" title="Bật/tắt chế độ trình chiếu lớp học">🖥️ Trình chiếu</button>
+              <button id="a3-race-reset" type="button" class="btn-secondary-ghost px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition"><svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0 0 18.4 18M18.4 9A8 8 0 0 0 5.6 6"/></svg>Làm lại</button>
+            </div>
           </div>
           <div class="hidden">
             <button id="a3-preset-hcl" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border bg-amber-500 text-white border-amber-500">Trong HCl loãng</button>
@@ -542,6 +587,20 @@
       <div class="flex justify-end">
         <button data-close-modal="modal-deploy" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Đóng</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Mini-game: Nhận biết 4 lọ kim loại mất nhãn -->
+  <div id="modal-mystery" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">THỬ THÁCH TỔNG HỢP</div>
+          <h3 class="text-base sm:text-lg font-extrabold">🕵️ Nhận biết 4 lọ kim loại mất nhãn (A, B, C, D)</h3>
+        </div>
+        <button data-close-modal="modal-mystery" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div id="mystery-body" class="space-y-4 text-xs sm:text-sm"></div>
     </div>
   </div>
 

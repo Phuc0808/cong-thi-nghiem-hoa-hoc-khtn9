@@ -1,26 +1,136 @@
-/* Cổng Phòng Thí Nghiệm Hóa Học Ảo KHTN 9 — Stylesheet */
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+/* Cổng Phòng Thí Nghiệm Hóa Học Ảo KHTN 9 — Stylesheet (Modern Lab UI/UX) */
+
+:root {
+  /* 3-Layer Color System — Light Mode (WCAG AA Classroom High Contrast) */
+  --bg-page: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-stage-top: #e8f1fb;
+  --bg-stage-bottom: #d8e5f5;
+  --bg-stage-grid: rgba(15, 23, 42, 0.055);
+  --bg-stage-bench: rgba(148, 163, 184, 0.22);
+  --bg-control: #f8fafc;
+  --border-subtle: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+
+  /* Chemical Signature Colors (High Contrast) */
+  --chem-cuso4: #0284c7;
+  --chem-feso4: #4d7c0f;
+  --chem-phenolphthalein: #db2777;
+  --chem-precipitate-white: #f8fafc;
+  --chem-precipitate-redbrown: #9a3412;
+  --chem-gas: #06b6d4;
+  --chem-ppt: #d97706;
 }
 
+.dark {
+  /* 3-Layer Color System — Dark Mode */
+  --bg-page: #020617;
+  --bg-surface: #0f172a;
+  --bg-stage-top: #162440;
+  --bg-stage-bottom: #060a14;
+  --bg-stage-grid: rgba(56, 189, 248, 0.06);
+  --bg-stage-bench: rgba(30, 41, 59, 0.5);
+  --bg-control: #1e293b;
+  --border-subtle: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+
+  --chem-gas: #22d3ee;
+  --chem-ppt: #fbbf24;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Tabular numbers so measurements (°C, mL, %, scores) never jump */
+.tabular-nums,
+#stat-total-exp,
+#stat-total-exp-pct,
+#stat-total-quiz,
+#stat-total-badges,
+#badge-app1-status,
+#badge-app2-status,
+#badge-app3-status,
+#report-exp,
+#report-quiz,
+#report-badges,
+.lab-card-progress-text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lab Stage — 3-layer bench surface with subtle technical grid */
 .lab-stage {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 55%),
-    radial-gradient(circle at 50% 28%, #162440 0%, #0b1324 72%, #060a14 100%);
+    linear-gradient(to right, var(--bg-stage-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-stage-grid) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 58%),
+    radial-gradient(circle at 50% 28%, var(--bg-stage-top) 0%, #0b1324 72%, var(--bg-stage-bottom) 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -24px 48px rgba(0, 0, 0, 0.45);
+  transition: background-color 1.2s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+html:not(.dark) .lab-stage {
+  background:
+    linear-gradient(to right, rgba(14, 116, 144, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 116, 144, 0.07) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, #10203a 0%, #0b1528 76%, #070d1a 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+  border-color: #94a3b8;
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .lab-stage canvas {
   touch-action: none;
   cursor: grab;
+  transition: height 0.25s ease;
 }
 
 .lab-stage canvas:active {
   cursor: grabbing;
 }
 
+/* Smooth solution color transitions on badges/chips/panels */
+.chem-transition {
+  transition: background-color 1.2s ease, color 1.2s ease, border-color 1.0s ease, box-shadow 0.8s ease;
+}
+
+/* Chemical Typography */
+.chem-eq {
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.01em;
+}
+
+.chem-eq sub,
+sub.chem-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: -0.22em;
+  font-weight: 700;
+}
+
+.chem-gas {
+  color: var(--chem-gas);
+  font-weight: 900;
+  display: inline-block;
+  margin-left: 1px;
+}
+
+.chem-ppt {
+  color: var(--chem-ppt);
+  font-weight: 900;
+  display: inline-block;
+  margin-left: 1px;
+}
+
+/* Glass Header & Panel */
 .glass-header {
-  background: linear-gradient(90deg, rgba(29, 78, 216, 0.92), rgba(67, 56, 202, 0.92), rgba(126, 34, 206, 0.92));
+  background: linear-gradient(90deg, rgba(29, 78, 216, 0.94), rgba(67, 56, 202, 0.94), rgba(126, 34, 206, 0.94));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -38,6 +148,7 @@ body {
   scrollbar-width: none;
 }
 
+/* Animations */
 @keyframes popIn {
   0% { transform: translateY(10px) scale(0.96); opacity: 0; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
@@ -56,7 +167,17 @@ body {
   animation: fadeSlideIn 0.22s ease-out;
 }
 
-/* Touch optimization: prevent double-tap zoom delay & ensure easy tap targets */
+/* Button Hierarchy */
+.btn-primary-cta {
+  box-shadow: 0 4px 14px -2px rgba(79, 70, 229, 0.38);
+}
+
+.btn-secondary-ghost {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+}
+
+/* Touch optimization & Mobile 44x44px hit targets */
 button,
 a,
 input[type="range"],
@@ -68,11 +189,111 @@ select {
   min-height: 44px;
 }
 
-/* Mobile bottom navigation safe area padding */
+/* Mobile Responsive Lab Stage & Scroll-Snap Controls */
 @media (max-width: 767px) {
   body {
     padding-bottom: 5rem;
   }
+
+  .lab-stage canvas {
+    height: clamp(260px, 46vh, 330px) !important;
+  }
+
+  #a1-controls,
+  #a2-controls {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  #a1-controls::-webkit-scrollbar,
+  #a2-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  #a1-controls > *,
+  #a2-controls > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Compact bottom-sheet style mobile utility menu */
+  #header-actions.mobile-open {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 4.5rem;
+    z-index: 60;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.875rem;
+    border-radius: 1rem;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    animation: popIn 0.2s ease-out;
+  }
+
+  #header-actions.mobile-open > button,
+  #header-actions.mobile-open > div {
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    font-size: 0.75rem;
+  }
+
+  #header-actions.mobile-open > button span.hidden {
+    display: inline !important;
+  }
+}
+
+/* Classroom Projector Mode */
+body.projector-mode header,
+body.projector-mode .mobile-bottom-nav,
+body.projector-mode #room-links-app1,
+body.projector-mode #room-links-app2,
+body.projector-mode #room-links-app3,
+body.projector-mode #a1-poe-box,
+body.projector-mode #a2-poe-box,
+body.projector-mode #a3-tn1-poe-box {
+  display: none !important;
+}
+
+body.projector-mode main {
+  max-width: 100% !important;
+  padding: 0.75rem 1.25rem !important;
+}
+
+body.projector-mode .lab-stage canvas {
+  height: 62vh !important;
+  min-height: 420px;
+}
+
+body.projector-mode #a1-obs,
+body.projector-mode #a2-obs,
+body.projector-mode #a3-race-obs {
+  font-size: 1.125rem !important;
+  line-height: 1.6 !important;
+}
+
+body.projector-mode #a1-eq,
+body.projector-mode #a2-eq {
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+}
+
+body.projector-mode .projector-toggle-btn {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  border-color: #6366f1 !important;
 }
 
 /* SVG Progress Ring */

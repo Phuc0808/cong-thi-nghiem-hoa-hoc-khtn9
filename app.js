@@ -201,7 +201,7 @@
         📝 Kết quả trắc nghiệm: <span class="text-emerald-600 dark:text-emerald-400">${correctCount} / ${list.length} câu đúng</span>
         <span class="text-slate-500 font-semibold ml-1">(Đã trả lời ${answeredCount}/${list.length})</span>
       </div>
-      <button type="button" data-qreset class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800 transition">↻ Làm lại Quiz</button>
+      <button type="button" data-qreset class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800 transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0 0 18.4 18M18.4 9A8 8 0 0 0 5.6 6"/></svg> Làm lại Quiz</button>
     `;
     summary.querySelector('[data-qreset]').addEventListener('click', () => {
       list.forEach((q) => delete state.quizAnswers[q.id]);
@@ -347,11 +347,47 @@
   const mobileMenuBtn = document.getElementById('btn-mobile-menu');
   const headerActions = document.getElementById('header-actions');
   if (mobileMenuBtn && headerActions) {
-    mobileMenuBtn.addEventListener('click', () => {
-      headerActions.classList.toggle('hidden');
-      headerActions.classList.toggle('flex');
+    mobileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = headerActions.classList.toggle('mobile-open');
+      if (isOpen) {
+        headerActions.classList.remove('hidden');
+      } else {
+        headerActions.classList.add('hidden');
+      }
+    });
+    headerActions.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (headerActions.classList.contains('mobile-open')) {
+          headerActions.classList.remove('mobile-open');
+          headerActions.classList.add('hidden');
+        }
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (headerActions.classList.contains('mobile-open') && !headerActions.contains(e.target) && e.target !== mobileMenuBtn) {
+        headerActions.classList.remove('mobile-open');
+        headerActions.classList.add('hidden');
+      }
     });
   }
+
+  // Classroom Projector Mode Toggle
+  function updateProjectorBtns() {
+    const active = document.body.classList.contains('projector-mode');
+    document.querySelectorAll('[data-projector-toggle]').forEach((btn) => {
+      btn.textContent = active ? '✕ Thoát trình chiếu' : '🖥️ Trình chiếu';
+    });
+  }
+  document.querySelectorAll('[data-projector-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const active = document.body.classList.toggle('projector-mode');
+      updateProjectorBtns();
+      showToast(active ? 'Đã bật chế độ trình chiếu lớp học' : 'Đã thoát chế độ trình chiếu', 'info');
+      setTimeout(() => requestAnimationFrame(resizeCanvases), 60);
+    });
+  });
+
   document.getElementById('btn-back-home').addEventListener('click', () => openView('home'));
   document.querySelectorAll('[data-open-app]').forEach((btn) => btn.addEventListener('click', () => openView(btn.dataset.openApp)));
   document.querySelectorAll('[data-nav-bottom]').forEach((btn) => btn.addEventListener('click', () => openView(btn.dataset.navBottom)));
@@ -363,14 +399,28 @@
     el.style.strokeDashoffset = c - (c * Math.min(1, done / total));
   }
 
+  function setMiniProgress(appKey, expDone, expTotal, quizDone, quizTotal) {
+    const txt = document.getElementById(`mini-text-${appKey}`);
+    const pct = document.getElementById(`mini-pct-${appKey}`);
+    const bar = document.getElementById(`mini-bar-${appKey}`);
+    const totalDone = expDone + quizDone;
+    const totalAll = expTotal + quizTotal;
+    const p = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+    if (txt) txt.textContent = `${expDone}/${expTotal} TN • ${quizDone}/${quizTotal} Quiz`;
+    if (pct) pct.textContent = `${p}%`;
+    if (bar) bar.style.width = `${p}%`;
+  }
+
   function updateDashboardStats() {
     const d = state.doneExps;
     const a1Done = ['a1_tn1', 'a1_tn2', 'a1_tn3', 'a1_tn4'].filter((k) => d[k]).length;
     const a2Done = ['a2_tn1', 'a2_tn2', 'a2_tn3', 'a2_tn4'].filter((k) => d[k]).length;
     const a3Done = ['a3_tn1', 'a3_tn2', 'a3_tn3'].filter((k) => d[k]).length;
     const totalExp = a1Done + a2Done + a3Done;
-    let totalCorrect = 0;
-    [...QUIZZES.app1, ...QUIZZES.app2, ...QUIZZES.app3].forEach((q) => { if (state.quizAnswers[q.id] === q.ans) totalCorrect++; });
+    const a1Quiz = QUIZZES.app1.filter((q) => state.quizAnswers[q.id] === q.ans).length;
+    const a2Quiz = QUIZZES.app2.filter((q) => state.quizAnswers[q.id] === q.ans).length;
+    const a3Quiz = QUIZZES.app3.filter((q) => state.quizAnswers[q.id] === q.ans).length;
+    const totalCorrect = a1Quiz + a2Quiz + a3Quiz;
     const badges = (a1Done >= 2 ? 1 : 0) + (a2Done >= 2 ? 1 : 0) + (a3Done >= 2 ? 1 : 0);
 
     document.getElementById('stat-total-exp').textContent = `${totalExp} / 11`;
@@ -386,6 +436,9 @@
     setRing('ring-app1', a1Done, 4);
     setRing('ring-app2', a2Done, 4);
     setRing('ring-app3', a3Done, 3);
+    setMiniProgress('app1', a1Done, 4, a1Quiz, QUIZZES.app1.length);
+    setMiniProgress('app2', a2Done, 4, a2Quiz, QUIZZES.app2.length);
+    setMiniProgress('app3', a3Done, 3, a3Quiz, QUIZZES.app3.length);
   }
 
   /* ======================== CERTIFICATE PNG GENERATOR ======================== */
@@ -665,17 +718,32 @@
       if (!['Ag', 'Cu', 'Au', 'Al', 'Fe', 'Pb', 'S'].includes(a1.metal)) a1.metal = 'Cu';
       title.textContent = 'TN2: Mạch điện kiểm tra độ dẫn điện';
       ctrl.innerHTML = `<button id="a1-switch-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⚡ Đóng công tắc K kiểm tra dòng điện</button>`;
-      document.getElementById('a1-switch-btn').addEventListener('click', () => { a1.circuitClosed = !a1.circuitClosed; markExpRun('a1_tn2'); playSound('chime'); const m = METAL_PHYS[a1.metal]; document.getElementById('a1-switch-btn').textContent = a1.circuitClosed ? '⏻ Ngắt công tắc điện' : '⚡ Đóng công tắc K kiểm tra dòng điện'; document.getElementById('a1-switch-btn').className = `px-4 py-2 rounded-xl text-white text-xs font-bold ${a1.circuitClosed ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`; badge.textContent = a1.circuitClosed ? (m.condElec > 0 ? `DẪN ĐIỆN ${m.condElec}% (Ag = 100%)` : 'KHÔNG DẪN ĐIỆN') : 'CÔNG TẮC MỞ'; });
+      document.getElementById('a1-switch-btn').addEventListener('click', () => {
+        a1.circuitClosed = !a1.circuitClosed; markExpRun('a1_tn2'); playSound('chime'); const m = METAL_PHYS[a1.metal];
+        const btn = document.getElementById('a1-switch-btn');
+        btn.innerHTML = a1.circuitClosed
+          ? '<span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v10m6.36-5.36a9 9 0 1 1-12.72 0"/></svg> Ngắt công tắc điện</span>'
+          : '⚡ Đóng công tắc K kiểm tra dòng điện';
+        btn.className = `px-4 py-2 rounded-xl text-white text-xs font-bold ${a1.circuitClosed ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`;
+        badge.textContent = a1.circuitClosed ? (m.condElec > 0 ? `DẪN ĐIỆN ${m.condElec}% (Ag = 100%)` : 'KHÔNG DẪN ĐIỆN') : 'CÔNG TẮC MỞ';
+      });
       updatePhysInfo();
     } else if (tab === 'tn3') {
       title.textContent = 'TN3: Đun đồng thời 4 thanh dẫn nhiệt';
-      ctrl.innerHTML = `<button id="a1-heat-btn" type="button" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">🔥 Châm đèn cồn</button><button id="a1-heat-rst" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↻ Đặt lại</button>`;
-      obs.textContent = 'Đèn cồn đun nóng cùng lúc 4 thanh Cu, Al, Fe và Thủy tinh.';
-      eq.textContent = 'Thứ tự dẫn nhiệt: Đồng (Cu) > Nhôm (Al) > Sắt (Fe) >> Thủy tinh';
-      document.getElementById('a1-heat-btn').addEventListener('click', () => { a1.heatOn = !a1.heatOn; if (a1.heatOn) { markExpRun('a1_tn3'); playSound('fizz'); } document.getElementById('a1-heat-btn').textContent = a1.heatOn ? '⏸ Tạm dừng đun' : '🔥 Tiếp tục đun'; badge.textContent = a1.heatOn ? 'ĐANG ĐUN NÓNG...' : 'TẠM DỪNG'; });
-      document.getElementById('a1-heat-rst').addEventListener('click', () => setApp1Tab('tn3'));
+      ctrl.innerHTML = `<button id="a1-heat-btn" type="button" class="btn-primary-cta px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">🔥 Châm đèn cồn</button>`;
+      obs.textContent = 'Châm đèn cồn để đun nóng cùng lúc 4 thanh Cu, Al, Fe và Thủy tinh, quan sát thứ tự ghim sáp rơi.';
+      eq.textContent = 'Hãy châm đèn cồn để quan sát và rút ra thứ tự dẫn nhiệt.';
+      document.getElementById('a1-heat-btn').addEventListener('click', () => {
+        a1.heatOn = !a1.heatOn;
+        if (a1.heatOn) {
+          markExpRun('a1_tn3'); playSound('fizz');
+          eq.textContent = 'Thứ tự dẫn nhiệt: Đồng (Cu) > Nhôm (Al) > Sắt (Fe) >> Thủy tinh';
+        }
+        document.getElementById('a1-heat-btn').textContent = a1.heatOn ? '⏸ Tạm dừng đun' : '🔥 Tiếp tục đun';
+        badge.textContent = a1.heatOn ? 'ĐANG ĐUN NÓNG...' : 'TẠM DỪNG';
+      });
     } else if (tab === 'tn4') {
-      if (!['Pb', 'Al', 'Ag', 'Au', 'Cu', 'Fe', 'W', 'S'].includes(a1.metal)) a1.metal = 'Au';
+      a1.metal = 'Pb';
       title.textContent = 'TN4: Ánh kim & Lò nung nóng chảy';
       ctrl.innerHTML = `<div class="flex items-center gap-2 text-xs font-bold"><span>Ánh sáng:</span><input id="a1-ang-slider" type="range" min="10" max="90" value="${a1.lightAngle}" class="w-24 sm:w-32 accent-amber-500" /><span id="a1-ang-lbl">${a1.lightAngle}%</span></div><div class="flex items-center gap-2 text-xs font-bold"><span>Lò nung:</span><input id="a1-tmp-slider" type="range" min="25" max="3600" step="25" value="${a1.furnaceT}" class="w-28 sm:w-40 accent-rose-500" /><span id="a1-tmp-lbl">${a1.furnaceT} °C</span></div>`;
       document.getElementById('a1-ang-slider').addEventListener('input', (e) => { a1.lightAngle = Number(e.target.value); document.getElementById('a1-ang-lbl').textContent = `${a1.lightAngle}%`; markExpRun('a1_tn4'); });
@@ -704,25 +772,16 @@
       ctrl.innerHTML = '';
     } else if (tab === 'tn2') {
       title.textContent = 'TN2: Kim loại tác dụng với Nước (+ Phenolphthalein)';
-      obs.textContent = 'Thả K, Na, Ca, Al hoặc Fe vào chậu nước có sẵn thuốc thử phenolphthalein.';
-      ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5"><button data-drop="K" type="button" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold">K</button><button data-drop="Na" type="button" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold">Na</button><button data-drop="Ca" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Ca</button><button data-drop="Al" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Al</button><button data-drop="Fe" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold">Fe</button></div>
-        <label class="flex items-center gap-2 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 cursor-pointer"><input id="a2-danger-chk" type="checkbox" ${a2.dangerNa ? 'checked' : ''} /> Na quá lớn</label>`;
-      document.getElementById('a2-danger-chk').addEventListener('change', (e) => { a2.dangerNa = e.target.checked; });
-      ctrl.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', () => {
-        const m = b.dataset.drop; a2.sample = m; a2.t = 0; a2.pink = 0; markExpRun('a2_tn2');
-        if (m === 'K') { obs.textContent = 'K chạy mãnh liệt, lửa tím hồng, dd hóa hồng đậm!'; eq.textContent = '2K + 2H₂O → 2KOH + H₂↑'; badge.textContent = 'LỬA TÍM + HÓA HỒNG'; playSound('fizz'); }
-        else if (m === 'Na') { obs.textContent = a2.dangerNa ? '⚠️ Mẩu Na quá lớn bốc cháy nổ nhỏ!' : 'Na nóng chảy vo tròn chạy nhanh, dd hóa hồng đậm!'; eq.textContent = '2Na + 2H₂O → 2NaOH + H₂↑'; badge.textContent = a2.dangerNa ? '⚠️ NGUY HIỂM!' : 'HÓA HỒNG (NaOH)'; playSound(a2.dangerNa ? 'pop' : 'fizz'); }
-        else if (m === 'Ca') { obs.textContent = 'Ca sủi bọt đều, dd vẩn đục nhẹ Ca(OH)₂ và hóa hồng.'; eq.textContent = 'Ca + 2H₂O → Ca(OH)₂ + H₂↑'; badge.textContent = 'VẨN ĐỤC + HỒNG'; playSound('fizz'); }
-        else { obs.textContent = `${m} không phản ứng với nước ở nhiệt độ thường.`; eq.textContent = `${m} + H₂O → Không phản ứng`; badge.textContent = `KHÔNG PƯ (${m})`; playSound('pop'); }
-      }));
+      obs.textContent = 'Kéo thỏi K, Na, Ca, Al hoặc Fe ở khay góc trên trái thả vào chậu nước có sẵn phenolphthalein.';
+      ctrl.innerHTML = '';
     } else if (tab === 'tn3') {
       title.textContent = 'TN3: So sánh Mg, Al, Fe, Cu trong dung dịch HCl';
       obs.textContent = 'Thả đồng loạt 4 ống để so sánh tốc độ bọt H₂; bật "Góc nhìn vi mô" để xem ion H⁺.';
-      ctrl.innerHTML = `<button id="a2-hcl-all" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold">⚡ Thả 4 ống (Mg, Al, Fe, Cu)</button>
+      ctrl.innerHTML = `<button id="a2-hcl-all" type="button" class="btn-primary-cta px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold">⚡ Thả 4 ống (Mg, Al, Fe, Cu)</button>
         <button id="a2-match-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔥 Thử khí H₂</button>
         <label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Vi mô ion</label>`;
       document.getElementById('a2-micro-chk').addEventListener('change', (e) => { a2.micro = e.target.checked; });
-      document.getElementById('a2-hcl-all').addEventListener('click', () => { a2.hclDropped = true; a2.hclT = 0; a2.particles = []; markExpRun('a2_tn3'); playSound('fizz'); badge.textContent = 'Mg > Al > Fe > Cu (0)'; obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.'; eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ'; });
+      document.getElementById('a2-hcl-all').addEventListener('click', () => { a2.hclDropped = true; a2.hclT = 0; a2.particles = []; markExpRun('a2_tn3'); playSound('fizz'); badge.textContent = 'Mg > Al > Fe > Cu (0)'; obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.'; eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | 2Al + 6HCl → 2AlCl₃ + 3H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ'; });
       document.getElementById('a2-match-btn').addEventListener('click', () => { if (!a2.hclDropped) { showToast('Hãy thả kim loại vào HCl trước nhé!', 'warn'); return; } a2.matchTested = true; a2.t = 0; playSound('pop'); showToast('BỐP! Tiếng nổ nhỏ chứng tỏ khí thoát ra là H₂!', 'success'); });
     } else if (tab === 'tn4') {
       title.textContent = 'TN4: Phản ứng đẩy kim loại khỏi dung dịch Muối';
@@ -777,10 +836,13 @@
     let html = `<table class="w-full min-w-[460px] text-center border-collapse"><thead><tr><th class="p-2 text-xs font-bold text-slate-500">KL \\ Muối</th>${salts.map((s) => `<th class="p-2 text-xs font-bold bg-slate-100 dark:bg-slate-800">${s.l}</th>`).join('')}<th class="p-2 text-xs font-bold text-amber-600">Số lần đẩy</th></tr></thead><tbody>`;
     metals.forEach((m) => {
       let cnt = 0; html += `<tr class="border-t border-slate-200 dark:border-slate-800"><td class="p-2 font-extrabold text-sm">${m}</td>`;
-      salts.forEach((s) => { const key = `${m}_${s.k}`, done = a3.matrix[key], push = RANK_MAP[m] < RANK_MAP[s.k]; if (done && push) cnt++; html += `<td class="p-1.5"><button data-mx="${m}_${s.k}" type="button" class="w-full py-2 px-2 rounded-xl text-xs font-bold border transition ${!done ? 'bg-slate-50 dark:bg-slate-800 border-dashed border-slate-300 dark:border-slate-600 text-slate-400' : push ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-400 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300'}">${!done ? 'Thử' : push ? '✓ Đẩy KL' : '✕ Không PƯ'}</button></td>`; });
+      salts.forEach((s) => { const key = `${m}_${s.k}`, done = a3.matrix[key], push = RANK_MAP[m] < RANK_MAP[s.k]; if (done && push) cnt++; html += `<td class="p-1.5"><button data-mx="${m}_${s.k}" type="button" class="w-full py-2 px-2 rounded-xl text-xs font-bold border transition inline-flex items-center justify-center gap-1 ${!done ? 'bg-slate-50 dark:bg-slate-800 border-dashed border-slate-300 dark:border-slate-600 text-slate-400' : push ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-400 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300'}">${!done ? 'Thử' : push ? '✓ Đẩy KL' : '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg><span>Không PƯ</span>'}</button></td>`; });
       html += `<td class="p-2 font-extrabold text-amber-600">${cnt}</td></tr>`;
     });
-    html += '</tbody></table><p class="text-xs text-slate-500 mt-3">Kết luận: Số lần đẩy muối giảm dần <strong>Mg (3) &gt; Fe (2) &gt; Cu (1) &gt; Ag (0)</strong>.</p>';
+    const doneCnt = Object.keys(a3.matrix).length;
+    html += doneCnt >= 8
+      ? '</tbody></table><p class="text-xs text-slate-500 mt-3">Kết luận: Số lần đẩy muối giảm dần <strong>Mg (3) &gt; Fe (2) &gt; Cu (1) &gt; Ag (0)</strong>.</p>'
+      : '</tbody></table><p class="text-xs text-slate-500 mt-3">💡 Hãy thử các ô trong bảng (hoặc bấm "Chạy toàn bộ") để rút ra thứ tự giảm dần số lần đẩy muối.</p>';
     const c = document.getElementById('a3-matrix-container'); c.innerHTML = html;
     c.querySelectorAll('[data-mx]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.mx; a3.matrix[k] = true; const [m, s] = k.split('_'); markExpRun('a3_tn2'); playSound(RANK_MAP[m] < RANK_MAP[s] ? 'chime' : 'pop'); renderMatrix(); }));
   }
@@ -789,12 +851,12 @@
   function renderSortGame() {
     const wrap = document.getElementById('app3-tn3-area');
     wrap.innerHTML = `<div id="a3-tn3-poe-box" class="pb-3 border-b border-slate-200 dark:border-slate-800"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm sm:text-base font-extrabold">TN3: Game sắp xếp dãy hoạt động (Mạnh → Yếu)</h3><p class="text-xs text-slate-500">Chạm thẻ bên trên để xếp vào ô; chạm vào ô đã xếp để trả lại.</p></div><div class="flex gap-1.5">${SORT_LVLS.map((l, i) => `<button data-slvl="${i}" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${a3.sortLvl === i ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${l.name}</button>`).join('')}</div></div>
+      <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm sm:text-base font-extrabold">TN3: Game sắp xếp dãy hoạt động (Mạnh → Yếu)</h3><p class="text-xs text-slate-500">Chạm thẻ bên trên để xếp vào ô; chạm vào ô đã xếp để trả lại. <em>(Thanh tra cứu đã được ẩn khi làm bài)</em></p></div><div class="flex gap-1.5">${SORT_LVLS.map((l, i) => `<button data-slvl="${i}" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${a3.sortLvl === i ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${l.name}</button>`).join('')}</div></div>
       <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-dashed border-slate-300 dark:border-slate-700 min-h-[64px] flex flex-wrap gap-2">${a3.sortPool.length ? a3.sortPool.map((s, i) => `<button data-spick="${i}" type="button" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-amber-400 font-extrabold text-sm shadow-sm hover:-translate-y-0.5 transition">${s}</button>`).join('') : '<span class="text-xs font-semibold text-emerald-600">Đã xếp đủ thẻ! Hãy bấm Kiểm tra.</span>'}</div>
       <div class="flex justify-between text-[11px] font-extrabold text-slate-500"><span>← MẠNH NHẤT</span><span>YẾU NHẤT →</span></div>
       <div class="flex flex-wrap gap-2">${a3.sortSlots.map((s, idx) => `<button data-slot="${idx}" type="button" class="min-w-[62px] h-14 px-3 rounded-xl border-2 flex flex-col items-center justify-center transition ${s ? 'bg-gradient-to-br from-amber-500 to-orange-500 text-white border-amber-600' : 'bg-slate-100 dark:bg-slate-800 border-dashed border-slate-300 dark:border-slate-600 text-slate-400'}"><span class="text-[10px] opacity-80">#${idx + 1}</span><span class="font-extrabold text-sm">${s || '?'}</span></button>`).join('')}</div>
       ${a3.sortMsg ? `<div class="p-3 rounded-xl text-xs sm:text-sm font-bold ${a3.sortMsg.ok ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'}">${a3.sortMsg.txt}</div>` : ''}
-      <div class="flex gap-2"><button id="a3-sort-check" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">✓ Kiểm tra đáp án</button><button id="a3-sort-reset" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↺ Trộn lại</button></div>`;
+      <div class="flex gap-2"><button id="a3-sort-check" type="button" class="btn-primary-cta flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">✓ Kiểm tra đáp án</button><button id="a3-sort-reset" type="button" class="btn-secondary-ghost inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0 0 18.4 18M18.4 9A8 8 0 0 0 5.6 6"/></svg> Trộn lại</button></div>`;
     wrap.querySelectorAll('[data-slvl]').forEach((b) => b.addEventListener('click', () => { initSort(Number(b.dataset.slvl)); renderSortGame(); }));
     wrap.querySelectorAll('[data-spick]').forEach((b) => b.addEventListener('click', () => { const empty = a3.sortSlots.findIndex((x) => !x); if (empty === -1) return; const [sym] = a3.sortPool.splice(Number(b.dataset.spick), 1); a3.sortSlots[empty] = sym; a3.sortMsg = null; playSound('chime'); renderSortGame(); }));
     wrap.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.slot); if (!a3.sortSlots[i]) return; a3.sortPool.push(a3.sortSlots[i]); a3.sortSlots[i] = null; a3.sortMsg = null; renderSortGame(); }));
@@ -810,6 +872,8 @@
   }
   function setApp3Tab(tab) {
     a3.tab = tab;
+    const stripCard = document.getElementById('a3-series-strip')?.parentElement;
+    if (stripCard) stripCard.classList.toggle('hidden', tab === 'tn3' || tab === 'quiz');
     document.querySelectorAll('.a3-tab').forEach((b) => { const act = b.dataset.a3 === tab; b.className = `a3-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${act ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`; });
     document.getElementById('app3-tn1-area').classList.toggle('hidden', tab !== 'tn1');
     document.getElementById('app3-tn2-area').classList.toggle('hidden', tab !== 'tn2');
@@ -908,6 +972,7 @@
   let metalTrayItems = []; // [{ sym, x, y, homeX, homeY }]
 
   function getTrayMetalsForA2() {
+    if (a2.tab === 'tn2') return ['K', 'Na', 'Ca', 'Al', 'Fe'];
     if (a2.reagent === 'O2') return ['Mg', 'Fe', 'Cu', 'Au'];
     if (a2.reagent === 'Cl2') return ['Na', 'Fe', 'Cu'];
     return ['Fe', 'Zn', 'Hg'];
@@ -923,12 +988,21 @@
 
   function placeA2MetalSample(m) {
     a2.sample = m; a2.t = 0; a2.particles = []; a2.cracked = false;
-    const isRoomTemp = (a2.reagent === 'S' && m === 'Hg') || (a2.reagent === 'O2' && m === 'Au');
-    a2.ignited = isRoomTemp;
-    markExpRun('a2_tn1');
     const obs = document.getElementById('a2-obs');
     const eq = document.getElementById('a2-eq');
     const badge = document.getElementById('a2-stage-badge');
+    if (a2.tab === 'tn2') {
+      a2.pink = ['K', 'Na', 'Ca'].includes(m) ? 0.35 : 0;
+      markExpRun('a2_tn2');
+      if (m === 'K') { if (obs) obs.textContent = 'K chạy mãnh liệt, lửa tím hồng, dd hóa hồng đậm!'; if (eq) eq.textContent = '2K + 2H₂O → 2KOH + H₂↑'; if (badge) badge.textContent = 'LỬA TÍM + HÓA HỒNG'; playSound('fizz'); }
+      else if (m === 'Na') { if (obs) obs.textContent = 'Na nóng chảy vo tròn chạy nhanh, bốc cháy lửa vàng cam, dd hóa hồng đậm!'; if (eq) eq.textContent = '2Na + 2H₂O → 2NaOH + H₂↑'; if (badge) badge.textContent = 'CHÁY + HÓA HỒNG (NaOH)'; playSound('fizz'); }
+      else if (m === 'Ca') { if (obs) obs.textContent = 'Ca sủi bọt đều, dd vẩn đục nhẹ Ca(OH)₂ và hóa hồng.'; if (eq) eq.textContent = 'Ca + 2H₂O → Ca(OH)₂ + H₂↑'; if (badge) badge.textContent = 'VẨN ĐỤC + HỒNG'; playSound('fizz'); }
+      else { if (obs) obs.textContent = `${m} không phản ứng với nước ở nhiệt độ thường.`; if (eq) eq.textContent = `${m} + H₂O → Không phản ứng`; if (badge) badge.textContent = `KHÔNG PƯ (${m})`; playSound('pop'); }
+      return;
+    }
+    const isRoomTemp = (a2.reagent === 'S' && m === 'Hg') || (a2.reagent === 'O2' && m === 'Au');
+    a2.ignited = isRoomTemp;
+    markExpRun('a2_tn1');
     if (!isRoomTemp) {
       if (obs) obs.textContent = `Đã đưa mẫu ${m} vào ${a2.reagent === 'O2' ? 'bình khí O₂' : a2.reagent === 'Cl2' ? 'bình khí Cl₂' : 'ống bột S'}. Hãy kéo Đèn cồn đang cháy lại gần để mồi lửa!`;
       if (eq) eq.textContent = 'Đang chờ mồi lửa...';
@@ -1301,7 +1375,7 @@
     a3CtrlBtns = [
       { k: 'HCl', l: 'HCl', x: bx1, y: by, w: 64, h: 28 },
       { k: 'H2O', l: 'H₂O', x: bx2, y: by, w: 64, h: 28 },
-      { k: 'START', l: '🏁 Thả 4 KL', x: w - 122, y: h - 42, w: 108, h: 30 },
+      { k: 'START', l: '🏁 Thả 4 KL', x: w - 122, y: h - 36, w: 108, h: 28 },
     ];
     a3CtrlBtns.forEach((b) => {
       const isStart = b.k === 'START';
@@ -1408,7 +1482,7 @@
       ctx.beginPath(); ctx.roundRect(cx - 120, h * 0.54, 240, h * 0.36, 14); ctx.fill(); ctx.stroke();
       if (melted) { ctx.fillStyle = a1.furnaceT > 1200 ? '#fb923c' : m.color; ctx.beginPath(); ctx.roundRect(cx - 88, h * 0.78, 176, 22, 10); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.font = '800 12px Inter'; ctx.fillText(`ĐÃ NÓNG CHẢY! (${a1.furnaceT} °C)`, cx, h * 0.68); }
       else { ctx.fillStyle = m.color; ctx.beginPath(); ctx.roundRect(cx - 42, h * 0.68, 84, 42, 6); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Inter'; ctx.fillText(`${a1.metal} (RẮN)`, cx, h * 0.77); }
-      ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px Inter'; ctx.fillText(`Ngưỡng nóng chảy: ${m.melt} °C`, cx, h * 0.87 + 16);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px Inter'; ctx.fillText(`Ngưỡng nóng chảy: ${m.melt} °C`, cx, h * 0.84 + 12);
     }
     drawA1Tray(ctx, w, h);
   }
@@ -1491,21 +1565,61 @@
         showToast(`🔥 Đã mồi lửa phản ứng ${m} + ${a2.reagent}!`, 'success');
       });
     } else if (a2.tab === 'tn2') {
+      layoutMetalTray(w, h);
+      metalTrayItems.forEach((it) => {
+        const isDragging = dragMetal && dragMetal.sym === it.sym;
+        const ix = isDragging ? dragMetal.x : it.homeX;
+        const iy = isDragging ? dragMetal.y : it.homeY;
+        const isSel = a2.sample === it.sym;
+        ctx.fillStyle = isSel ? 'rgba(16,185,129,0.28)' : 'rgba(15,23,42,0.86)';
+        ctx.strokeStyle = isSel ? '#34d399' : '#64748b';
+        ctx.lineWidth = isSel ? 2.2 : 1.5;
+        ctx.beginPath(); ctx.roundRect(ix - 24, iy - 16, 48, 32, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(it.sym, ix, iy);
+      });
       const bw = Math.min(315, w * 0.78), bh = h * 0.44, bx = cx - bw / 2, by = h * 0.35;
+      const beadR = Math.max(5, bh * 0.048);
+      const glowR = beadR * 2.2;
+      const waterY = by + Math.max(bh * 0.28, glowR * 1.35);
       if (['K', 'Na', 'Ca'].includes(a2.sample)) { a2.t += dt; a2.pink = Math.min(1, a2.pink + dt * 0.38); }
       const r = Math.round(56 + (236 - 56) * a2.pink), g = Math.round(189 + (72 - 189) * a2.pink), b = Math.round(248 + (153 - 248) * a2.pink);
-      ctx.fillStyle = `rgba(${r},${g},${b},${0.28 + a2.pink * 0.42})`; ctx.beginPath(); ctx.roundRect(bx + 4, by + 22, bw - 8, bh - 26, [4, 4, 16, 16]); ctx.fill();
+      ctx.fillStyle = `rgba(${r},${g},${b},${0.28 + a2.pink * 0.42})`; ctx.beginPath(); ctx.roundRect(bx + 4, waterY, bw - 8, by + bh - waterY - 4, [4, 4, 16, 16]); ctx.fill();
       if (a2.sample === 'K' || a2.sample === 'Na') {
-        const sx = cx + Math.sin(a2.t * (a2.dangerNa ? 6 : 3.2)) * (bw * 0.34);
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, by + 22, a2.dangerNa ? 11 : 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = a2.sample === 'K' ? 'rgba(192,132,252,0.75)' : a2.dangerNa ? 'rgba(251,146,60,0.75)' : 'rgba(250,204,21,0.45)';
-        ctx.beginPath(); ctx.arc(sx, by + 13, a2.dangerNa ? 26 : 16, 0, Math.PI * 2); ctx.fill();
+        const sx = cx + Math.sin(a2.t * 3.4) * (bw * 0.34);
+        const flicker = Math.sin(a2.t * 28) * beadR * 0.25;
+        // Soft ambient glow inside the beaker
+        ctx.fillStyle = a2.sample === 'K' ? 'rgba(192,132,252,0.45)' : 'rgba(251,146,60,0.48)';
+        ctx.beginPath(); ctx.arc(sx, waterY - beadR * 0.7, glowR, 0, Math.PI * 2); ctx.fill();
+        // Flickering flame tongue
+        const fH = Math.min(waterY - by - beadR * 0.4, beadR * 2.9 + flicker);
+        ctx.fillStyle = a2.sample === 'K' ? '#d8b4fe' : '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(sx - beadR * 0.85, waterY);
+        ctx.quadraticCurveTo(sx - beadR * 0.35, waterY - fH * 0.9, sx, waterY - fH);
+        ctx.quadraticCurveTo(sx + beadR * 0.35, waterY - fH * 0.9, sx + beadR * 0.85, waterY);
+        ctx.closePath(); ctx.fill();
+        // Inner bright flame core
+        ctx.fillStyle = a2.sample === 'K' ? '#faf5ff' : '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(sx - beadR * 0.42, waterY);
+        ctx.quadraticCurveTo(sx, waterY - fH * 0.65, sx + beadR * 0.42, waterY);
+        ctx.closePath(); ctx.fill();
+        // Molten metal bead
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx, waterY, beadR, 0, Math.PI * 2); ctx.fill();
+        // Sparks
+        if (Math.random() < 0.55) {
+          a2.particles.push({ x: sx + (Math.random() - 0.5) * beadR, y: waterY - beadR * 0.5, vx: (Math.random() - 0.5) * bw * 0.28, vy: -bh * (0.35 + Math.random() * 0.3), life: 0.45 + Math.random() * 0.3, c: a2.sample === 'K' ? '#e879f9' : (Math.random() < 0.5 ? '#fde047' : '#fb923c') });
+        }
       } else if (a2.sample) {
-        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(cx - 18, by + bh - 16, 36, 9);
-        if (a2.sample === 'Ca' && Math.random() < 0.45) a2.particles.push({ x: cx + (Math.random() - 0.5) * 28, y: by + bh - 16, vy: -55 });
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(cx - bw * 0.06, by + bh - bh * 0.09, bw * 0.12, Math.max(6, bh * 0.05));
+        if (a2.sample === 'Ca' && Math.random() < 0.45) a2.particles.push({ x: cx + (Math.random() - 0.5) * bw * 0.09, y: by + bh - bh * 0.09, vx: 0, vy: -bh * 0.32, life: 1.5, c: '#ffffff' });
       }
-      a2.particles.forEach((p) => { p.y += p.vy * dt; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill(); });
-      a2.particles = a2.particles.filter((p) => p.y > by + 22);
+      a2.particles.forEach((p) => {
+        p.x += (p.vx || 0) * dt; p.y += p.vy * dt; if (p.life !== undefined) p.life -= dt;
+        ctx.fillStyle = p.c || '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2); ctx.fill();
+      });
+      a2.particles = a2.particles.filter((p) => (p.life === undefined || p.life > 0) && p.y > by + 4);
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, [8, 8, 18, 18]); ctx.stroke();
     } else if (a2.tab === 'tn3') {
       if (a2.hclDropped) a2.hclT = Math.min(10, a2.hclT + dt);
@@ -1671,10 +1785,98 @@
     showToast('Đã đặt lại tiến độ thực hành của cả 3 Phòng!', 'info');
   });
 
+  /* ======================== MINI-GAME: NHẬN BIẾT 4 LỌ KIM LOẠI MẤT NHÃN ======================== */
+  const MYSTERY_POOL = ['Na', 'Mg', 'Al', 'Fe', 'Cu', 'Ag'];
+  const MYSTERY_REAGENTS = [
+    { k: 'H2O', label: 'H₂O + Phenolphthalein' },
+    { k: 'HCl', label: 'dd HCl loãng' },
+    { k: 'CuSO4', label: 'dd CuSO₄ (xanh lam)' },
+    { k: 'AgNO3', label: 'dd AgNO₃' },
+  ];
+  const MYSTERY_OBS = {
+    Na:    { H2O: '💖 Tan, sủi bọt mạnh, hóa hồng', HCl: '🔥 Phản ứng mãnh liệt, sủi bọt', CuSO4: 'Kết tủa xanh lơ Cu(OH)₂ + sủi bọt', AgNO3: 'Phản ứng mãnh liệt + kết tủa' },
+    Mg:    { H2O: 'Không PƯ (t° thường)', HCl: '💨 Sủi bọt H₂ rất mạnh', CuSO4: 'Bám đồng đỏ, nhạt màu xanh', AgNO3: 'Bám bạc trắng sáng' },
+    Al:    { H2O: 'Không PƯ (màng oxide)', HCl: '💨 Sủi bọt H₂ mạnh', CuSO4: 'Bám đồng đỏ, nhạt màu xanh', AgNO3: 'Bám bạc trắng sáng' },
+    Fe:    { H2O: 'Không PƯ', HCl: '💨 Sủi bọt đều, dd xanh lục nhạt', CuSO4: 'Bám đồng đỏ, dd chuyển lục nhạt', AgNO3: 'Bám bạc trắng, dd lục nhạt' },
+    Cu:    { H2O: 'Không PƯ', HCl: 'Không PƯ', CuSO4: 'Không PƯ', AgNO3: '✨ Bám bạc trắng, dd hóa xanh lam' },
+    Ag:    { H2O: 'Không PƯ', HCl: 'Không PƯ', CuSO4: 'Không PƯ', AgNO3: 'Không PƯ' },
+  };
+  let mysteryState = { secret: [], reagent: 'H2O', tested: {}, guesses: ['', '', '', ''], msg: null };
+
+  function initMystery() {
+    const arr = [...MYSTERY_POOL];
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    mysteryState = { secret: arr.slice(0, 4), reagent: 'H2O', tested: {}, guesses: ['', '', '', ''], msg: null };
+  }
+
+  function renderMystery() {
+    const body = document.getElementById('mystery-body');
+    if (!body) return;
+    const labels = ['A', 'B', 'C', 'D'];
+    body.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-bold text-slate-500 mr-1">Chọn thuốc thử:</span>
+        ${MYSTERY_REAGENTS.map((r) => `<button data-mreag="${r.k}" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${mysteryState.reagent === r.k ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${r.label}</button>`).join('')}
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        ${labels.map((lbl, idx) => {
+          const sym = mysteryState.secret[idx];
+          const res = mysteryState.tested[`${idx}_${mysteryState.reagent}`];
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-center">
+              <div class="font-extrabold text-sm text-purple-700 dark:text-purple-300">Lọ ${lbl}</div>
+              <button data-mtest="${idx}" type="button" class="w-full py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">Nhỏ thuốc thử</button>
+              <div class="text-[11px] min-h-[38px] flex items-center justify-center leading-snug ${res ? 'text-slate-800 dark:text-slate-100 font-semibold' : 'text-slate-400'}">${res ? MYSTERY_OBS[sym][mysteryState.reagent] : 'Chưa thử'}</div>
+              <select data-mguess="${idx}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold">
+                <option value="">-- Đoán lọ ${lbl} --</option>
+                ${MYSTERY_POOL.map((m) => `<option value="${m}" ${mysteryState.guesses[idx] === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      ${mysteryState.msg ? `<div class="p-3 rounded-xl text-xs sm:text-sm font-bold ${mysteryState.msg.ok ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'}">${mysteryState.msg.txt}</div>` : ''}
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-mystery-check" type="button" class="btn-primary-cta flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">✓ Kiểm tra đáp án</button>
+        <button id="btn-mystery-new" type="button" class="btn-secondary-ghost px-4 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">Đổi đề mới</button>
+      </div>
+    `;
+    body.querySelectorAll('[data-mreag]').forEach((b) => b.addEventListener('click', () => { mysteryState.reagent = b.dataset.mreag; renderMystery(); }));
+    body.querySelectorAll('[data-mtest]').forEach((b) => b.addEventListener('click', () => {
+      const idx = b.dataset.mtest;
+      mysteryState.tested[`${idx}_${mysteryState.reagent}`] = true;
+      playSound('fizz');
+      renderMystery();
+    }));
+    body.querySelectorAll('[data-mguess]').forEach((s) => s.addEventListener('change', (e) => { mysteryState.guesses[Number(s.dataset.mguess)] = e.target.value; }));
+    document.getElementById('btn-mystery-new').addEventListener('click', () => { initMystery(); renderMystery(); });
+    document.getElementById('btn-mystery-check').addEventListener('click', () => {
+      if (mysteryState.guesses.some((g) => !g)) { showToast('Hãy chọn dự đoán cho cả 4 lọ A, B, C, D!', 'warn'); return; }
+      const correct = mysteryState.guesses.filter((g, i) => g === mysteryState.secret[i]).length;
+      if (correct === 4) {
+        mysteryState.msg = { ok: true, txt: `🎉 Tuyệt vời! Bạn đã nhận biết đúng cả 4 lọ: A=${mysteryState.secret[0]}, B=${mysteryState.secret[1]}, C=${mysteryState.secret[2]}, D=${mysteryState.secret[3]}.` };
+        playSound('chime'); fireConfetti(); showToast('🏅 Hoàn thành thử thách Nhận biết 4 kim loại!', 'success');
+      } else {
+        mysteryState.msg = { ok: false, txt: `Đúng ${correct}/4 lọ. Hãy thử thêm thuốc thử khác để phân biệt nhé!` };
+        playSound('pop');
+      }
+      renderMystery();
+    });
+  }
+
+  const btnOpenMystery = document.getElementById('btn-open-mystery');
+  if (btnOpenMystery) {
+    btnOpenMystery.addEventListener('click', () => {
+      if (!mysteryState.secret.length) initMystery();
+      renderMystery();
+      document.getElementById('modal-mystery').classList.remove('hidden');
+    });
+  }
+
   window.addEventListener('load', () => {
     applyTheme(); renderProfile(); renderAllRoomLinks(); updateDashboardStats(); renderApp3Strip();
     preloadQrCode();
     setApp1Tab('tn1'); setApp2Tab('tn1'); setApp3Tab('tn1');
-    openView(state.view === 'app4' ? 'home' : (state.view || 'home')); requestAnimationFrame(tick);
+    openView('home'); requestAnimationFrame(tick);
   });
 })();
