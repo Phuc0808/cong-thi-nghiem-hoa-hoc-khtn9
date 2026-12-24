@@ -1191,6 +1191,7 @@
 
   let dragA3 = null;
   let a3Tray = [];
+  let a3CtrlBtns = [];
   function bindA3CanvasDrag() {
     const el = document.getElementById('canvas-app3');
     if (!el || el.dataset.dragBound) return;
@@ -1198,6 +1199,24 @@
     const pos = (e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
     el.addEventListener('pointerdown', (e) => {
       const p = pos(e);
+      for (const b of a3CtrlBtns) {
+        if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
+          if (b.k === 'HCl') {
+            a3.reagent = 'HCl'; a3.metals = ['Mg', 'Zn', 'Fe', 'Cu']; a3.running = false; a3.raceT = 0; a3.particles = [];
+            playSound('chime');
+          } else if (b.k === 'H2O') {
+            a3.reagent = 'H2O'; a3.metals = ['K', 'Na', 'Ca', 'Fe']; a3.running = false; a3.raceT = 0; a3.particles = [];
+            playSound('chime');
+          } else if (b.k === 'START') {
+            a3.running = true; a3.raceT = 0; a3.particles = [];
+            markExpRun('a3_tn1'); playSound('fizz');
+            document.getElementById('a3-stage-badge').textContent = `ĐANG ĐUA TRONG ${a3.reagent}`;
+            const order = [...a3.metals].sort((x, y) => RANK_MAP[x] - RANK_MAP[y]);
+            document.getElementById('a3-race-obs').textContent = `Thứ tự tốc độ thoát khí H₂ dự kiến: ${order.join(' > ')}.`;
+          }
+          return;
+        }
+      }
       for (const it of a3Tray) {
         if (Math.hypot(p.x - it.x, p.y - it.y) <= 24) {
           dragA3 = { sym: it.sym, x: p.x, y: p.y };
@@ -1253,6 +1272,24 @@
       ctx.beginPath(); ctx.roundRect(dragA3.x - 16, dragA3.y - 10, 32, 20, 5); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.font = '800 9.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(dragA3.sym, dragA3.x, dragA3.y + 3);
     }
+    // In-canvas HCl / H2O tabs (top-right) and Start button (bottom-right)
+    const bx1 = w - 148, bx2 = w - 78, by = 44;
+    a3CtrlBtns = [
+      { k: 'HCl', l: 'HCl', x: bx1, y: by, w: 64, h: 28 },
+      { k: 'H2O', l: 'H₂O', x: bx2, y: by, w: 64, h: 28 },
+      { k: 'START', l: '🏁 Thả 4 KL', x: w - 122, y: h - 42, w: 108, h: 30 },
+    ];
+    a3CtrlBtns.forEach((b) => {
+      const isStart = b.k === 'START';
+      const active = !isStart && a3.reagent === b.k;
+      ctx.fillStyle = isStart ? '#ea580c' : active ? '#f59e0b' : 'rgba(15,23,42,0.84)';
+      ctx.strokeStyle = isStart ? '#fdba74' : active ? '#fde68a' : 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isStart || active ? '#ffffff' : '#cbd5e1';
+      ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText(b.l, b.x + b.w / 2, b.y + (isStart ? 19 : 18));
+    });
   }
 
   function drawApp1(ctx, w, h, dt) {
