@@ -634,7 +634,7 @@
   function renderAllRoomLinks() { ['home', 'app1', 'app2', 'app3'].forEach(renderRoomLinks); }
 
   /* ======================== PHÒNG 1 LOGIC ======================== */
-  const a1 = { tab: 'tn1', metal: 'Au', hits: 0, hammerAnim: 0, wire: false, micro: true, circuitClosed: false, eOffset: 0, heatOn: false, heatT: 0, lightAngle: 35, furnaceT: 25 };
+  const a1 = { tab: 'tn1', metal: 'Au', hits: 0, hammerAnim: 0, wire: false, micro: false, circuitClosed: false, eOffset: 0, heatOn: false, heatT: 0, lightAngle: 35, furnaceT: 25 };
   function makeMetalBtns(keys, cur, activeClass = 'bg-sky-600 text-white border-sky-600') {
     return `<div class="flex flex-wrap gap-1.5">${keys.map((k) => { const m = METAL_PHYS[k]; return `<button data-mpick="${k}" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition ${cur === k ? activeClass : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-sky-400'}"><span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${m.color}"></span>${k}</button>`; }).join('')}</div>`;
   }
@@ -651,8 +651,7 @@
     if (tab === 'tn1') {
       if (!['Au', 'Cu', 'Al', 'Fe', 'Pb', 'S'].includes(a1.metal)) a1.metal = 'Au';
       title.textContent = 'TN1: Tính dẻo — Đập búa & Kéo sợi';
-      ctrl.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a1-micro-chk" type="checkbox" ${a1.micro ? 'checked' : ''} /> Vi mô mạng tinh thể</label>`;
-      document.getElementById('a1-micro-chk').addEventListener('change', (e) => { a1.micro = e.target.checked; });
+      ctrl.innerHTML = '';
       updatePhysInfo();
     } else if (tab === 'tn2') {
       if (!['Ag', 'Cu', 'Au', 'Al', 'Fe', 'Pb', 'S'].includes(a1.metal)) a1.metal = 'Cu';
@@ -1110,6 +1109,12 @@
           return;
         }
       }
+      // Toggle collapsed microscopic crystal pill in TN1 (below tray)
+      if (a1.tab === 'tn1' && p.x >= 14 && p.x <= 172 && p.y >= 64 && p.y <= (a1.micro ? 148 : 94)) {
+        a1.micro = !a1.micro;
+        playSound('chime');
+        return;
+      }
       // In-canvas pull-wire button in TN1
       if (a1.tab === 'tn1' && pullWireBtnA1 && p.x >= pullWireBtnA1.x && p.x <= pullWireBtnA1.x + pullWireBtnA1.w && p.y >= pullWireBtnA1.y && p.y <= pullWireBtnA1.y + pullWireBtnA1.h) {
         const m = METAL_PHYS[a1.metal];
@@ -1285,11 +1290,16 @@
       ctx.fillStyle = '#e0e7ff'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
       ctx.fillText(a1.wire ? '🧵 Thu về' : '🧵 Kéo sợi', pwx + pww / 2, pwy + 20);
       if (a1.micro) {
-        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(14, 14, 158, 84, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#38bdf8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.isMetal ? 'Cation trượt — e⁻ giữ' : 'Liên kết giòn', 93, 30);
-        for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const shift = r === 0 && m.isMetal ? ratio * 16 : 0, gap = r === 0 && !m.isMetal && a1.hits > 0 && c > 2 ? 12 : 0; ctx.fillStyle = m.color; ctx.beginPath(); ctx.arc(36 + c * 26 + shift + gap, 50 + r * 26, 7, 0, Math.PI * 2); ctx.fill(); }
-        if (m.isMetal) { ctx.fillStyle = '#fef08a'; [[50, 62], [88, 58], [122, 65], [68, 84], [140, 44]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }); }
+        ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(14, 64, 158, 84, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.isMetal ? 'Cation trượt — e⁻ giữ  ✕' : 'Liên kết giòn  ✕', 93, 80);
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) { const shift = r === 0 && m.isMetal ? ratio * 16 : 0, gap = r === 0 && !m.isMetal && a1.hits > 0 && c > 2 ? 12 : 0; ctx.fillStyle = m.color; ctx.beginPath(); ctx.arc(36 + c * 26 + shift + gap, 100 + r * 26, 7, 0, Math.PI * 2); ctx.fill(); }
+        if (m.isMetal) { ctx.fillStyle = '#fef08a'; [[50, 112], [88, 108], [122, 115], [68, 134], [140, 94]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }); }
+      } else {
+        ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.strokeStyle = 'rgba(56,189,248,0.6)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(14, 64, 96, 28, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#bae6fd'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('🔬 Vi mô', 62, 82);
       }
     } else if (a1.tab === 'tn2') {
       const m = METAL_PHYS[a1.metal], power = a1.circuitClosed ? m.condElec : 0;
