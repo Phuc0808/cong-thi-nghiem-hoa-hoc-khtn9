@@ -717,31 +717,13 @@
     } else if (tab === 'tn2') {
       if (!['Ag', 'Cu', 'Au', 'Al', 'Fe', 'Pb', 'S'].includes(a1.metal)) a1.metal = 'Cu';
       title.textContent = 'TN2: Mạch điện kiểm tra độ dẫn điện';
-      ctrl.innerHTML = `<button id="a1-switch-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⚡ Đóng công tắc K kiểm tra dòng điện</button>`;
-      document.getElementById('a1-switch-btn').addEventListener('click', () => {
-        a1.circuitClosed = !a1.circuitClosed; markExpRun('a1_tn2'); playSound('chime'); const m = METAL_PHYS[a1.metal];
-        const btn = document.getElementById('a1-switch-btn');
-        btn.innerHTML = a1.circuitClosed
-          ? '<span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v10m6.36-5.36a9 9 0 1 1-12.72 0"/></svg> Ngắt công tắc điện</span>'
-          : '⚡ Đóng công tắc K kiểm tra dòng điện';
-        btn.className = `px-4 py-2 rounded-xl text-white text-xs font-bold ${a1.circuitClosed ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`;
-        badge.textContent = a1.circuitClosed ? (m.condElec > 0 ? `DẪN ĐIỆN ${m.condElec}% (Ag = 100%)` : 'KHÔNG DẪN ĐIỆN') : 'CÔNG TẮC MỞ';
-      });
+      ctrl.innerHTML = '';
       updatePhysInfo();
     } else if (tab === 'tn3') {
       title.textContent = 'TN3: Đun đồng thời 4 thanh dẫn nhiệt';
-      ctrl.innerHTML = `<button id="a1-heat-btn" type="button" class="btn-primary-cta px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">🔥 Châm đèn cồn</button>`;
-      obs.textContent = 'Châm đèn cồn để đun nóng cùng lúc 4 thanh Cu, Al, Fe và Thủy tinh, quan sát thứ tự ghim sáp rơi.';
+      ctrl.innerHTML = '';
+      obs.textContent = 'Châm đèn cồn trong khung mô phỏng để đun nóng cùng lúc 4 thanh Cu, Al, Fe và Thủy tinh, quan sát thứ tự ghim sáp rơi.';
       eq.textContent = 'Hãy châm đèn cồn để quan sát và rút ra thứ tự dẫn nhiệt.';
-      document.getElementById('a1-heat-btn').addEventListener('click', () => {
-        a1.heatOn = !a1.heatOn;
-        if (a1.heatOn) {
-          markExpRun('a1_tn3'); playSound('fizz');
-          eq.textContent = 'Thứ tự dẫn nhiệt: Đồng (Cu) > Nhôm (Al) > Sắt (Fe) >> Thủy tinh';
-        }
-        document.getElementById('a1-heat-btn').textContent = a1.heatOn ? '⏸ Tạm dừng đun' : '🔥 Tiếp tục đun';
-        badge.textContent = a1.heatOn ? 'ĐANG ĐUN NÓNG...' : 'TẠM DỪNG';
-      });
     } else if (tab === 'tn4') {
       a1.metal = 'Pb';
       title.textContent = 'TN4: Ánh kim & Lò nung nóng chảy';
@@ -776,31 +758,12 @@
       ctrl.innerHTML = '';
     } else if (tab === 'tn3') {
       title.textContent = 'TN3: So sánh Mg, Al, Fe, Cu trong dung dịch HCl';
-      obs.textContent = 'Thả đồng loạt 4 ống để so sánh tốc độ bọt H₂; bật "Góc nhìn vi mô" để xem ion H⁺.';
-      ctrl.innerHTML = `<button id="a2-hcl-all" type="button" class="btn-primary-cta px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold">⚡ Thả 4 ống (Mg, Al, Fe, Cu)</button>
-        <button id="a2-match-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔥 Thử khí H₂</button>
-        <label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Vi mô ion</label>`;
-      document.getElementById('a2-micro-chk').addEventListener('change', (e) => { a2.micro = e.target.checked; });
-      document.getElementById('a2-hcl-all').addEventListener('click', () => { a2.hclDropped = true; a2.hclT = 0; a2.particles = []; markExpRun('a2_tn3'); playSound('fizz'); badge.textContent = 'Mg > Al > Fe > Cu (0)'; obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.'; eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | 2Al + 6HCl → 2AlCl₃ + 3H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ'; });
-      document.getElementById('a2-match-btn').addEventListener('click', () => { if (!a2.hclDropped) { showToast('Hãy thả kim loại vào HCl trước nhé!', 'warn'); return; } a2.matchTested = true; a2.t = 0; playSound('pop'); showToast('BỐP! Tiếng nổ nhỏ chứng tỏ khí thoát ra là H₂!', 'success'); });
+      obs.textContent = 'Bấm nút trong khung mô phỏng để thả đồng loạt 4 ống, thử khí H₂ hoặc bật vi mô ion.';
+      ctrl.innerHTML = '';
     } else if (tab === 'tn4') {
       title.textContent = 'TN4: Phản ứng đẩy kim loại khỏi dung dịch Muối';
-      obs.textContent = 'Chọn cặp thí nghiệm để quan sát lớp kim loại mới bám và sự đổi màu dung dịch.';
-      ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5">
-          <button data-sp="FeCu" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'FeCu' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Fe + CuSO₄</button>
-          <button data-sp="CuAg" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'CuAg' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Cu + AgNO₃</button>
-          <button data-sp="ZnCu" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'ZnCu' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Zn + CuSO₄</button>
-          <button data-sp="CuFe" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${a2.saltPair === 'CuFe' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Cu + FeSO₄</button>
-        </div>
-        <button id="a2-salt-run" type="button" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white text-xs font-bold">⚗️ Nhúng thanh KL</button>
-        <label class="flex items-center gap-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 cursor-pointer"><input id="a2-micro-chk" type="checkbox" ${a2.micro ? 'checked' : ''} /> Vi mô ion</label>`;
-      document.getElementById('a2-micro-chk').addEventListener('change', (e) => { a2.micro = e.target.checked; });
-      ctrl.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => { a2.saltPair = b.dataset.sp; setApp2Tab('tn4'); }));
-      document.getElementById('a2-salt-run').addEventListener('click', () => {
-        a2.saltActive = true; a2.saltP = 0; markExpRun('a2_tn4');
-        const map = { FeCu: ['Lớp đồng đỏ bám ngoài đinh sắt, dd xanh lam nhạt dần.', 'Fe + CuSO₄ → FeSO₄ + Cu↓', 'ĐỒNG ĐỎ BÁM ĐINH SẮT'], CuAg: ['Tinh thể bạc trắng bám lên thanh đồng, dd hóa xanh lam!', 'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag↓', 'BẠC TRẮNG BÁM ĐỒNG'], ZnCu: ['Lớp đồng đỏ nâu bám lên thanh kẽm, dd nhạt màu.', 'Zn + CuSO₄ → ZnSO₄ + Cu↓', 'ĐỒNG BÁM THANH KẼM'], CuFe: ['Cu đứng sau Fe nên không phản ứng!', 'Cu + FeSO₄ → Không phản ứng', 'KHÔNG PHẢN ỨNG'] };
-        const [o, e, bd] = map[a2.saltPair]; obs.textContent = o; eq.textContent = e; badge.textContent = bd; playSound(a2.saltPair === 'CuFe' ? 'pop' : 'chime');
-      });
+      obs.textContent = 'Chọn cặp muối và bấm Nhúng thanh KL ngay trong khung mô phỏng để quan sát.';
+      ctrl.innerHTML = '';
     }
     requestAnimationFrame(resizeCanvases);
   }
@@ -1015,6 +978,10 @@
   }
 
   let pullWireBtnA1 = null;
+  let a1SwitchBtn = null;
+  let a1HeatBtn = null;
+  let a2HclBtns = [];
+  let a2SaltBtns = [];
   let reagentBtnsA2 = [];
   function drawA2ReagentTabs(ctx, w) {
     const items = [
@@ -1071,6 +1038,45 @@
         lamp.offX = lamp.x - p.x; lamp.offY = lamp.y - p.y;
         if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
         return;
+      }
+      if (a2.tab === 'tn3' && a2HclBtns.length) {
+        for (const b of a2HclBtns) {
+          if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
+            if (b.k === 'DROP') {
+              a2.hclDropped = true; a2.hclT = 0; a2.particles = []; markExpRun('a2_tn3'); playSound('fizz');
+              const obs = document.getElementById('a2-obs'), eq = document.getElementById('a2-eq'), badge = document.getElementById('a2-stage-badge');
+              if (badge) badge.textContent = 'Mg > Al > Fe > Cu (0)';
+              if (obs) obs.textContent = 'Mg sủi dữ dội > Al mạnh > Fe đều (dd xanh lục nhạt FeCl₂) > Cu không PƯ.';
+              if (eq) eq.textContent = 'Mg + 2HCl → MgCl₂ + H₂↑ | 2Al + 6HCl → 2AlCl₃ + 3H₂↑ | Fe + 2HCl → FeCl₂ + H₂↑ | Cu + HCl → Không PƯ';
+            } else if (b.k === 'MATCH') {
+              if (!a2.hclDropped) { showToast('Hãy thả kim loại vào HCl trước nhé!', 'warn'); return; }
+              a2.matchTested = true; a2.t = 0; playSound('pop');
+              showToast('BỐP! Tiếng nổ nhỏ chứng tỏ khí thoát ra là H₂!', 'success');
+            } else if (b.k === 'MICRO') {
+              a2.micro = !a2.micro; playSound('chime');
+            }
+            return;
+          }
+        }
+      }
+      if (a2.tab === 'tn4' && a2SaltBtns.length) {
+        for (const b of a2SaltBtns) {
+          if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
+            if (b.k === 'RUN') {
+              a2.saltActive = true; a2.saltP = 0; markExpRun('a2_tn4');
+              const map = { FeCu: ['Lớp đồng đỏ bám ngoài đinh sắt, dd xanh lam nhạt dần.', 'Fe + CuSO₄ → FeSO₄ + Cu↓', 'ĐỒNG ĐỎ BÁM ĐINH SẮT'], CuAg: ['Tinh thể bạc trắng bám lên thanh đồng, dd hóa xanh lam!', 'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag↓', 'BẠC TRẮNG BÁM ĐỒNG'], ZnCu: ['Lớp đồng đỏ nâu bám lên thanh kẽm, dd nhạt màu.', 'Zn + CuSO₄ → ZnSO₄ + Cu↓', 'ĐỒNG BÁM THANH KẼM'], CuFe: ['Cu đứng sau Fe nên không phản ứng!', 'Cu + FeSO₄ → Không phản ứng', 'KHÔNG PHẢN ỨNG'] };
+              const [o, eqTxt, bd] = map[a2.saltPair];
+              const obs = document.getElementById('a2-obs'), eq = document.getElementById('a2-eq'), badge = document.getElementById('a2-stage-badge');
+              if (obs) obs.textContent = o; if (eq) eq.textContent = eqTxt; if (badge) badge.textContent = bd;
+              playSound(a2.saltPair === 'CuFe' ? 'pop' : 'chime');
+            } else if (b.k === 'MICRO') {
+              a2.micro = !a2.micro; playSound('chime');
+            } else {
+              a2.saltPair = b.k; setApp2Tab('tn4'); playSound('chime');
+            }
+            return;
+          }
+        }
       }
       if (a2.tab === 'tn1' || a2.tab === 'tn2') {
         for (const item of metalTrayItems) {
@@ -1204,6 +1210,28 @@
       if (a1.tab === 'tn1' && p.x >= 14 && p.x <= 172 && p.y >= 64 && p.y <= (a1.micro ? 148 : 94)) {
         a1.micro = !a1.micro;
         playSound('chime');
+        return;
+      }
+      // In-canvas switch button in P1-TN2
+      if (a1.tab === 'tn2' && a1SwitchBtn && p.x >= a1SwitchBtn.x && p.x <= a1SwitchBtn.x + a1SwitchBtn.w && p.y >= a1SwitchBtn.y && p.y <= a1SwitchBtn.y + a1SwitchBtn.h) {
+        a1.circuitClosed = !a1.circuitClosed;
+        markExpRun('a1_tn2');
+        playSound('chime');
+        const m = METAL_PHYS[a1.metal];
+        const badge = document.getElementById('a1-stage-badge');
+        if (badge) badge.textContent = a1.circuitClosed ? (m.condElec > 0 ? `DẪN ĐIỆN ${m.condElec}% (Ag = 100%)` : 'KHÔNG DẪN ĐIỆN') : 'CÔNG TẮC MỞ';
+        return;
+      }
+      // In-canvas heat button in P1-TN3
+      if (a1.tab === 'tn3' && a1HeatBtn && p.x >= a1HeatBtn.x && p.x <= a1HeatBtn.x + a1HeatBtn.w && p.y >= a1HeatBtn.y && p.y <= a1HeatBtn.y + a1HeatBtn.h) {
+        a1.heatOn = !a1.heatOn;
+        if (a1.heatOn) {
+          markExpRun('a1_tn3'); playSound('fizz');
+          const eq = document.getElementById('a1-eq');
+          if (eq) eq.textContent = 'Thứ tự dẫn nhiệt: Đồng (Cu) > Nhôm (Al) > Sắt (Fe) >> Thủy tinh';
+        }
+        const badge = document.getElementById('a1-stage-badge');
+        if (badge) badge.textContent = a1.heatOn ? 'ĐANG ĐUN NÓNG...' : 'TẠM DỪNG';
         return;
       }
       // In-canvas pull-wire button in TN1
@@ -1452,6 +1480,14 @@
       ctx.fillStyle = '#f8fafc'; ctx.font = '800 11px Inter'; ctx.fillText('A', xR, h * 0.51 + 21);
       ctx.fillStyle = m.color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(cx - 52, yB - 13, 104, 26, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Inter'; ctx.fillText(`${a1.metal} (${m.condElec}%)`, cx, yB + 4);
+      // In-canvas switch button
+      const swW = Math.min(180, w * 0.48), swH = 30, swX = cx - swW / 2, swY = h - 42;
+      a1SwitchBtn = { x: swX, y: swY, w: swW, h: swH };
+      ctx.fillStyle = a1.circuitClosed ? '#e11d48' : '#059669';
+      ctx.strokeStyle = a1.circuitClosed ? '#fda4af' : '#6ee7b7'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(swX, swY, swW, swH, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 11px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a1.circuitClosed ? 'Ngắt công tắc K' : '⚡ Đóng công tắc K', cx, swY + swH / 2);
     } else if (a1.tab === 'tn3') {
       if (a1.heatOn) a1.heatT = Math.min(10, a1.heatT + dt);
       const isMob = w < 520;
@@ -1468,6 +1504,14 @@
         ctx.fillStyle = '#e11d48'; ctx.fillRect(sx + rw - 17.5, py, 3, 14);
         ctx.fillStyle = '#f8fafc'; ctx.font = '700 11px Inter'; ctx.textAlign = 'left'; ctx.fillText(dropped ? `${r.l} ✓ (${r.drop}s)` : r.l, sx + rw + 10, y + 10);
       });
+      // In-canvas heat button
+      const hbW = 148, hbH = 30, hbX = cx - hbW / 2, hbY = h - 40;
+      a1HeatBtn = { x: hbX, y: hbY, w: hbW, h: hbH };
+      ctx.fillStyle = a1.heatOn ? '#475569' : '#ea580c';
+      ctx.strokeStyle = a1.heatOn ? '#cbd5e1' : '#fdba74'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(hbX, hbY, hbW, hbH, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 11px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a1.heatOn ? '⏸ Tạm dừng đun' : '🔥 Châm đèn cồn', hbX + hbW / 2, hbY + hbH / 2);
       ctx.fillStyle = '#fdba74'; ctx.font = '700 12px Inter'; ctx.textAlign = 'right'; ctx.fillText(`t = ${a1.heatT.toFixed(1)} s`, w - 18, h - 14);
     } else if (a1.tab === 'tn4') {
       const m = METAL_PHYS[a1.metal], melted = a1.furnaceT >= m.melt, lx = w * 0.2 + (a1.lightAngle / 100) * (w * 0.6);
@@ -1622,6 +1666,21 @@
       a2.particles = a2.particles.filter((p) => (p.life === undefined || p.life > 0) && p.y > by + 4);
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, [8, 8, 18, 18]); ctx.stroke();
     } else if (a2.tab === 'tn3') {
+      // In-canvas controls bar for TN3
+      const hItems = [
+        { k: 'DROP', l: '⚡ Thả 4 ống', w: 108, bg: '#059669', bd: '#6ee7b7' },
+        { k: 'MATCH', l: '🔥 Thử H₂', w: 92, bg: '#d97706', bd: '#fcd34d' },
+        { k: 'MICRO', l: a2.micro ? '🔬 Vi mô: BẬT' : '🔬 Vi mô', w: 100, bg: a2.micro ? '#4f46e5' : 'rgba(15,23,42,0.85)', bd: a2.micro ? '#a5b4fc' : '#64748b' },
+      ];
+      const hGap = 8, hTotal = hItems.reduce((s, it) => s + it.w, 0) + (hItems.length - 1) * hGap;
+      let hx = (w - hTotal) / 2, hy = 12;
+      a2HclBtns = hItems.map((it) => { const r = { ...it, x: hx, y: hy, h: 28 }; hx += it.w + hGap; return r; });
+      a2HclBtns.forEach((b) => {
+        ctx.fillStyle = b.bg; ctx.strokeStyle = b.bd; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '800 11px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.l, b.x + b.w / 2, b.y + b.h / 2);
+      });
       if (a2.hclDropped) a2.hclT = Math.min(10, a2.hclT + dt);
       const fallDur = 0.7;
       const fallP = a2.hclDropped ? Math.min(1, a2.hclT / fallDur) : 0;
@@ -1657,6 +1716,27 @@
         }
       }
     } else if (a2.tab === 'tn4') {
+      // In-canvas controls bar for TN4
+      const sPairs = [
+        { k: 'FeCu', l: 'Fe+CuSO₄', w: 78 },
+        { k: 'CuAg', l: 'Cu+AgNO₃', w: 78 },
+        { k: 'ZnCu', l: 'Zn+CuSO₄', w: 78 },
+        { k: 'CuFe', l: 'Cu+FeSO₄', w: 78 },
+      ];
+      const sGap = 6, spTot = sPairs.reduce((s, it) => s + it.w, 0) + (sPairs.length - 1) * sGap;
+      let sx = (w - spTot) / 2, sy = 10;
+      const runBtn = { k: 'RUN', l: '⚗️ Nhúng KL', w: 102, x: cx - 98, y: h - 38, h: 28, bg: '#0284c7', bd: '#7dd3fc' };
+      const micBtn = { k: 'MICRO', l: a2.micro ? '🔬 Vi mô: BẬT' : '🔬 Vi mô', w: 94, x: cx + 12, y: h - 38, h: 28, bg: a2.micro ? '#4f46e5' : 'rgba(15,23,42,0.85)', bd: a2.micro ? '#a5b4fc' : '#64748b' };
+      a2SaltBtns = [
+        ...sPairs.map((it) => { const act = a2.saltPair === it.k; const r = { ...it, x: sx, y: sy, h: 26, bg: act ? '#4f46e5' : 'rgba(15,23,42,0.85)', bd: act ? '#a5b4fc' : '#64748b' }; sx += it.w + sGap; return r; }),
+        runBtn, micBtn,
+      ];
+      a2SaltBtns.forEach((b) => {
+        ctx.fillStyle = b.bg; ctx.strokeStyle = b.bd; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '800 10.5px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.l, b.x + b.w / 2, b.y + b.h / 2);
+      });
       if (a2.saltActive) a2.saltP = Math.min(1, a2.saltP + dt * 0.35);
       const tw = Math.min(92, w * 0.25), th = h * 0.6, ty = h * 0.2;
       const colors = { FeCu: [[14, 165, 233], [134, 239, 172], '#94a3b8', '#c2410c'], CuAg: [[226, 232, 240], [56, 189, 248], '#d97742', '#f8fafc'], ZnCu: [[14, 165, 233], [226, 232, 240], '#cbd5e1', '#b45309'], CuFe: [[134, 239, 172], [134, 239, 172], '#d97742', null] };
