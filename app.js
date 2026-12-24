@@ -1380,8 +1380,9 @@
       ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Inter'; ctx.fillText(`${a1.metal} (${m.condElec}%)`, cx, yB + 4);
     } else if (a1.tab === 'tn3') {
       if (a1.heatOn) a1.heatT = Math.min(10, a1.heatT + dt);
-      const rods = [{ l: 'Cu (Đồng)', c: '#d97742', sp: 1.0, drop: 2.6 }, { l: 'Al (Nhôm)', c: '#cbd5e1', sp: 0.65, drop: 4.3 }, { l: 'Fe (Sắt)', c: '#64748b', sp: 0.34, drop: 7.4 }, { l: 'Thủy tinh', c: '#93c5fd', sp: 0.06, drop: 99 }];
-      const sx = w * 0.17, rw = Math.min(310, w * 0.58);
+      const isMob = w < 520;
+      const rods = [{ l: isMob ? 'Cu' : 'Cu (Đồng)', c: '#d97742', sp: 1.0, drop: 2.6 }, { l: isMob ? 'Al' : 'Al (Nhôm)', c: '#cbd5e1', sp: 0.65, drop: 4.3 }, { l: isMob ? 'Fe' : 'Fe (Sắt)', c: '#64748b', sp: 0.34, drop: 7.4 }, { l: isMob ? 'T.tinh' : 'Thủy tinh', c: '#93c5fd', sp: 0.06, drop: 99 }];
+      const sx = isMob ? 36 : w * 0.17, rw = isMob ? Math.max(120, w - 142) : Math.min(310, w * 0.58);
       ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(sx - 28, h * 0.78, 56, 28, 6); ctx.fill();
       if (a1.heatOn) { const fl = 1 + Math.sin(performance.now() * 0.02) * 0.14; ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(sx, h * 0.72, 12, 22 * fl, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(sx, h * 0.74, 6, 12 * fl, 0, 0, Math.PI * 2); ctx.fill(); }
       rods.forEach((r, i) => {
