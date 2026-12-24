@@ -277,14 +277,41 @@
     a4_tn1: 'a4-poe-box', a4_tn2: 'a4-poe-box', a4_tn3: 'a4-poe-box',
   };
 
+  function isTeacherMode() {
+    return !!state.teacherMode;
+  }
+
   function getExpStep(expKey) {
-    if (!state.expSteps[expKey]) state.expSteps[expKey] = { step: 0, predIdx: null, predNote: '', doneRun: false, conclIdx: null, doneConcl: false };
+    if (!state.expSteps[expKey]) state.expSteps[expKey] = { step: 1, predIdx: null, predNote: '', doneRun: false, conclIdx: null, doneConcl: false };
     return state.expSteps[expKey];
+  }
+  function updateStageLock(containerId, locked) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const labArea = box.closest('[id$="-lab-area"]') || box.parentElement;
+    if (!labArea) return;
+    const stage = labArea.querySelector('.lab-stage');
+    if (!stage) return;
+    let overlay = stage.querySelector('.poe-lock-overlay');
+    if (locked && !isTeacherMode()) {
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'poe-lock-overlay absolute inset-0 z-20 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 text-center cursor-not-allowed';
+        overlay.innerHTML = '<div class="px-4 py-3 rounded-2xl bg-slate-900/90 border border-indigo-400/50 text-white text-xs sm:text-sm font-bold shadow-xl">🔒 Chọn dự đoán ở Bước 1 để mở khóa thí nghiệm</div>';
+        stage.appendChild(overlay);
+      }
+      overlay.classList.remove('hidden');
+    } else if (overlay) {
+      overlay.classList.add('hidden');
+    }
   }
   function markExpRun(expKey) {
     const st = getExpStep(expKey), alreadyRun = st.doneRun;
     st.doneRun = true; saveState();
-    if (!alreadyRun) { const cid = POE_CONTAINERS[expKey]; if (cid) renderStepBox(expKey, cid); }
+    if (!alreadyRun) {
+      const cid = POE_CONTAINERS[expKey];
+      if (cid) renderStepBox(expKey, cid);
+    }
   }
   function renderStepBox(expKey, containerId) {
     const box = document.getElementById(containerId), data = POE_DATA[expKey];
@@ -293,32 +320,69 @@
     const donePred = st.predIdx !== null || (st.predNote && st.predNote.trim().length > 0);
     const doneRun = !!st.doneRun, doneConcl = !!st.doneConcl;
     const doneCount = (donePred ? 1 : 0) + (doneRun ? 1 : 0) + (doneConcl ? 1 : 0);
+    const free = isTeacherMode();
+    if (!free && !donePred && st.step !== 1) st.step = 1;
+    if (!free && donePred && !doneRun && st.step === 3) st.step = 2;
+
+    updateStageLock(containerId, !donePred);
+
+    const isStepUnlocked = (num) => free || num === 1 || (num === 2 && donePred) || (num === 3 && donePred && doneRun);
     const stepBtnCls = (num, done) => {
+      if (!isStepUnlocked(num)) return 'bg-slate-100 dark:bg-slate-800/50 text-slate-400 border-slate-200 dark:border-slate-700 opacity-60 cursor-not-allowed';
       if (st.step === num) return num === 1 ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : num === 2 ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
       if (done) return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800';
       return 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
     };
+
     let bodyHtml = '';
     if (st.step === 1) {
-      bodyHtml = `<div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-2">
-        <div class="text-xs font-bold text-indigo-900 dark:text-indigo-200">🤔 Dự đoán: ${escapeHtml(data.predQ)}</div>
-        <div class="grid sm:grid-cols-3 gap-2">${data.predOpts.map((opt, idx) => `<button data-poe-pred="${idx}" type="button" class="text-left p-2 rounded-xl border text-xs font-semibold transition ${st.predIdx === idx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">${['A', 'B', 'C'][idx]}. ${escapeHtml(opt)}</button>`).join('')}</div></div>`;
+      bodyHtml = `<div class="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800/70 space-y-2">
+        <div class="text-xs sm:text-sm font-bold text-indigo-900 dark:text-indigo-200">🤔 Bước 1 (Dự đoán): ${escapeHtml(data.predQ)}</div>
+        <div class="grid sm:grid-cols-3 gap-2">${data.predOpts.map((opt, idx) => `<button data-poe-pred="${idx}" type="button" class="min-h-[44px] text-left px-3 py-2 rounded-xl border text-xs font-semibold transition ${st.predIdx === idx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">${['A', 'B', 'C'][idx]}. ${escapeHtml(opt)}</button>`).join('')}</div></div>`;
     } else if (st.step === 2) {
-      bodyHtml = `<div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 text-xs font-semibold text-amber-800 dark:text-amber-300">⚗️ Hãy thao tác ở bảng điều khiển bên dưới để quan sát hiện tượng!</div>`;
+      const predSummary = donePred && st.predIdx !== null ? `<div class="text-[11px] text-slate-600 dark:text-slate-300">Dự đoán của em: <strong>${escapeHtml(data.predOpts[st.predIdx])}</strong></div>` : '';
+      const nextBtn = doneRun ? `<button data-poe-goto3 type="button" class="btn-primary-cta px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">Sang Bước 3: Trả lời câu hỏi →</button>` : '';
+      bodyHtml = `<div class="p-3 rounded-xl bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5"><div class="text-xs font-bold text-amber-800 dark:text-amber-300">${doneRun ? '✓ Đã thực hành xong! Bấm sang Bước 3 để trả lời câu hỏi.' : '⚗️ Bước 2: Hãy thực hiện thí nghiệm ở khung bên dưới!'}</div>${predSummary}</div>
+        ${nextBtn}</div>`;
     } else if (st.step === 3) {
-      bodyHtml = `<div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
-        <div class="text-xs font-bold text-emerald-900 dark:text-emerald-200">📝 Kết luận: ${escapeHtml(data.conclQ)}</div>
-        <div class="grid sm:grid-cols-3 gap-2">${data.conclOpts.map((opt, idx) => { let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-emerald-400'; if (st.conclIdx !== null) { if (idx === data.conclAns) cls = 'bg-emerald-600 text-white border-emerald-600 font-bold'; else if (idx === st.conclIdx) cls = 'bg-rose-100 dark:bg-rose-950/60 border-rose-400 text-rose-700 dark:text-rose-200'; } return `<button data-poe-concl="${idx}" type="button" class="text-left p-2 rounded-xl border text-xs font-semibold transition ${cls}">${['A', 'B', 'C'][idx]}. ${escapeHtml(opt)}</button>`; }).join('')}</div>
-        ${st.doneConcl ? `<div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">✓ ${escapeHtml(data.summary)}</div>` : ''}</div>`;
+      const predRecall = donePred && st.predIdx !== null ? `<div class="text-[11px] text-slate-600 dark:text-slate-300">Dự đoán ban đầu của em: <strong>${escapeHtml(data.predOpts[st.predIdx])}</strong></div>` : '';
+      bodyHtml = `<div class="p-3 rounded-xl bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
+        ${predRecall}
+        <div class="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">📝 Bước 3 (Trả lời): ${escapeHtml(data.conclQ)}</div>
+        <div class="grid sm:grid-cols-3 gap-2">${data.conclOpts.map((opt, idx) => { let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-emerald-400'; if (st.conclIdx !== null) { if (idx === data.conclAns && st.doneConcl) cls = 'bg-emerald-600 text-white border-emerald-600 font-bold'; else if (idx === st.conclIdx && idx !== data.conclAns) cls = 'bg-rose-100 dark:bg-rose-950/60 border-rose-400 text-rose-700 dark:text-rose-200'; } return `<button data-poe-concl="${idx}" type="button" class="min-h-[44px] text-left px-3 py-2 rounded-xl border text-xs font-semibold transition ${cls}">${['A', 'B', 'C'][idx]}. ${escapeHtml(opt)}</button>`; }).join('')}</div>
+        ${st.doneConcl ? `<div class="text-xs text-emerald-700 dark:text-emerald-300 font-bold">✓ Kết luận: ${escapeHtml(data.summary)}</div>` : ''}</div>`;
     }
     box.innerHTML = `<div class="space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5">
-      <button data-poe-step="1" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${stepBtnCls(1, donePred)}">${donePred ? '✓ ' : ''}1. Dự đoán</button>
-      <button data-poe-step="2" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${stepBtnCls(2, doneRun)}">${doneRun ? '✓ ' : ''}2. Tiến hành</button>
-      <button data-poe-step="3" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${stepBtnCls(3, doneConcl)}">${doneConcl ? '✓ ' : ''}3. Kết luận</button>
-    </div><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${doneCount}/3 bước</span></div>${bodyHtml}</div>`;
-    box.querySelectorAll('[data-poe-step]').forEach((btn) => btn.addEventListener('click', () => { const n = Number(btn.dataset.poeStep); st.step = (st.step === n ? 0 : n); saveState(); renderStepBox(expKey, containerId); }));
-    box.querySelectorAll('[data-poe-pred]').forEach((btn) => btn.addEventListener('click', () => { st.predIdx = Number(btn.dataset.poePred); st.step = 2; saveState(); playSound('chime'); renderStepBox(expKey, containerId); }));
-    box.querySelectorAll('[data-poe-concl]').forEach((btn) => btn.addEventListener('click', () => { const idx = Number(btn.dataset.poeConcl); st.conclIdx = idx; if (idx === data.conclAns) { st.doneConcl = true; state.doneExps[expKey] = true; playSound('chime'); fireConfetti(); showToast('Hoàn thành xuất sắc 3 bước thí nghiệm!', 'success'); updateDashboardStats(); } else { st.doneConcl = false; playSound('pop'); } saveState(); renderStepBox(expKey, containerId); }));
+      <button data-poe-step="1" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${stepBtnCls(1, donePred)}">${donePred ? '✓ ' : ''}1. Dự đoán</button>
+      <button data-poe-step="2" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${stepBtnCls(2, doneRun)}">${!isStepUnlocked(2) ? '🔒 ' : doneRun ? '✓ ' : ''}2. Tiến hành</button>
+      <button data-poe-step="3" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${stepBtnCls(3, doneConcl)}">${!isStepUnlocked(3) ? '🔒 ' : doneConcl ? '✓ ' : ''}3. Kết luận</button>
+    </div><span class="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${doneCount}/3 bước</span></div>${bodyHtml}</div>`;
+    box.querySelectorAll('[data-poe-step]').forEach((btn) => btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.poeStep);
+      if (!isStepUnlocked(n)) { showToast('🔒 Hãy hoàn thành bước trước để mở khóa!', 'warn'); return; }
+      st.step = n; saveState(); renderStepBox(expKey, containerId);
+    }));
+    const goto3 = box.querySelector('[data-poe-goto3]');
+    if (goto3) goto3.addEventListener('click', () => { st.step = 3; saveState(); renderStepBox(expKey, containerId); });
+    box.querySelectorAll('[data-poe-pred]').forEach((btn) => btn.addEventListener('click', () => {
+      st.predIdx = Number(btn.dataset.poePred); st.step = 2; saveState(); playSound('chime');
+      showToast('Đã lưu dự đoán! Hãy tiến hành thí nghiệm ở dưới.', 'info');
+      renderStepBox(expKey, containerId);
+    }));
+    box.querySelectorAll('[data-poe-concl]').forEach((btn) => btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.poeConcl); st.conclIdx = idx;
+      if (idx === data.conclAns) {
+        st.doneConcl = true; state.doneExps[expKey] = true;
+        playSound('chime'); fireConfetti();
+        showToast('🎉 Hoàn thành xuất sắc 3/3 bước! +1 thí nghiệm.', 'success');
+        updateDashboardStats();
+      } else {
+        st.doneConcl = false; playSound('pop');
+        showToast('Chưa đúng — hãy quan sát lại thí nghiệm ở trên rồi chọn lại nhé!', 'warn');
+      }
+      saveState(); renderStepBox(expKey, containerId);
+    }));
   }
 
   /* ======================== NAVIGATION & PROGRESS RINGS ======================== */
