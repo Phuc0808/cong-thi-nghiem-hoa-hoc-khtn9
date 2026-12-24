@@ -389,9 +389,17 @@
   function downloadCertificatePng() {
     const d = state.doneExps;
     const totalExp = Object.values(d).filter(Boolean).length;
+    if (!state.student.loggedIn || !state.student.name || !state.student.cls) {
+      showToast('Hãy nhập Họ tên và Lớp trước khi tải giấy chứng nhận nhé!', 'warn');
+      return;
+    }
+    if (totalExp === 0) {
+      showToast('Hãy hoàn thành ít nhất 1 thí nghiệm trước khi tải giấy chứng nhận!', 'warn');
+      return;
+    }
     const totalCorrect = [...QUIZZES.app1, ...QUIZZES.app2, ...QUIZZES.app3, ...QUIZZES.app4].filter((q) => state.quizAnswers[q.id] === q.ans).length;
-    const stuName = state.student.name || 'Học sinh';
-    const stuCls = state.student.cls || 'KHTN 9';
+    const stuName = state.student.name;
+    const stuCls = state.student.cls;
     const dateStr = new Date().toLocaleDateString('vi-VN');
 
     const canvas = document.createElement('canvas');
@@ -497,10 +505,28 @@
     document.getElementById('modal-report').classList.remove('hidden');
   }
 
-  function openShareModal() {
+  function preloadQrCode() {
     const url = window.location.href;
-    document.getElementById('share-url-text').textContent = url;
-    document.getElementById('qr-share-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+    const img = document.getElementById('qr-share-img');
+    const loading = document.getElementById('qr-loading');
+    const text = document.getElementById('share-url-text');
+    if (text) text.textContent = url;
+    if (!img) return;
+    const src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+    if (img.src !== src) {
+      img.onload = () => {
+        img.classList.remove('opacity-0');
+        if (loading) loading.classList.add('hidden');
+      };
+      img.onerror = () => {
+        if (loading) loading.textContent = 'Không tải được QR';
+      };
+      img.src = src;
+    }
+  }
+
+  function openShareModal() {
+    preloadQrCode();
     document.getElementById('modal-deploy').classList.remove('hidden');
   }
 
@@ -914,6 +940,7 @@
   }
   function resizeCanvases() { c1 = setupCanvas('canvas-app1'); c2 = setupCanvas('canvas-app2'); c3 = setupCanvas('canvas-app3'); c4 = setupCanvas('canvas-app4'); }
   window.addEventListener('resize', resizeCanvases);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvases, 180));
 
   function drawApp1(ctx, w, h, dt) {
     ctx.clearRect(0, 0, w, h); const cx = w * 0.5;
@@ -1175,6 +1202,7 @@
 
   window.addEventListener('load', () => {
     applyTheme(); renderProfile(); renderAllRoomLinks(); updateDashboardStats(); renderApp3Strip();
+    preloadQrCode();
     setApp1Tab('tn1'); setApp2Tab('tn1'); setApp3Tab('tn1'); setApp4Tab('tn1');
     openView(state.view || 'home'); requestAnimationFrame(tick);
   });

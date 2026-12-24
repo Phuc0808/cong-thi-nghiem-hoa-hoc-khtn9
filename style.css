@@ -47,10 +47,22 @@ body {
   animation: fadeSlideIn 0.22s ease-out;
 }
 
+/* Touch optimization: prevent double-tap zoom delay & ensure easy tap targets */
+button,
+a,
+input[type="range"],
+select {
+  touch-action: manipulation;
+}
+
+.bnav-btn {
+  min-height: 44px;
+}
+
 /* Mobile bottom navigation safe area padding */
 @media (max-width: 767px) {
   body {
-    padding-bottom: 4.5rem;
+    padding-bottom: 5rem;
   }
 }
 

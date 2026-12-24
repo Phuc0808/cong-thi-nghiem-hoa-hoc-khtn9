@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chủ Đề Kim Loại — Cổng Phòng Thí Nghiệm Ảo KHTN 9</title>
+  <meta name="description" content="Cổng phòng thí nghiệm hóa học ảo KHTN 9 — Chủ đề Kim loại (4 phòng thí nghiệm tương tác, trắc nghiệm, sổ tay, chứng nhận)." />
+  <meta name="theme-color" content="#4338ca" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Chủ Đề Kim Loại — Phòng Thí Nghiệm Ảo KHTN 9" />
+  <meta property="og:description" content="4 phòng thí nghiệm ảo tương tác (Vật lí, Hóa học, Dãy hoạt động, Luyện kim), 20 câu trắc nghiệm và giấy chứng nhận — tạo bởi cô Thanh Hương." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234338ca'/%3E%3Ctext x='50' y='67' font-size='56' text-anchor='middle'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -81,7 +88,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 no-print">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24 md:pb-8 no-print">
 
     <!-- ==================== VIEW 0: PORTAL HOME ==================== -->
     <section id="view-home" class="app-view space-y-5">
@@ -561,9 +568,9 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
         <h3 class="text-base font-extrabold flex items-center gap-2"><span>⚡</span> Dãy Hoạt Động Hóa Học Tương Tác</h3>
-        <button data-close-modal="modal-series" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">✕</button>
+        <button data-close-modal="modal-series" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
       </div>
-      <div id="modal-series-strip" class="flex flex-wrap gap-1.5"></div>
+      <div id="modal-series-strip" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
       <div id="modal-series-detail" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm space-y-1.5"></div>
     </div>
   </div>
@@ -573,7 +580,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
       <div class="flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 pb-2 border-b border-slate-100 dark:border-slate-800">
         <h3 class="text-base font-extrabold flex items-center gap-2"><span>📖</span> Sổ Tay Tra Cứu Nhanh — Chủ Đề Kim Loại KHTN 9</h3>
-        <button data-close-modal="modal-handbook" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">✕</button>
+        <button data-close-modal="modal-handbook" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
       </div>
       <div class="space-y-3.5 text-xs sm:text-sm">
         <div class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800 space-y-1">
@@ -608,7 +615,7 @@
           <h3 id="report-student-title" class="text-lg font-extrabold">Học sinh: Chưa đăng nhập</h3>
           <div id="report-date" class="text-xs text-slate-500"></div>
         </div>
-        <button data-close-modal="modal-report" type="button" class="no-print w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">✕</button>
+        <button data-close-modal="modal-report" type="button" aria-label="Đóng" class="no-print w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
       </div>
       <div class="grid grid-cols-3 gap-3 text-center">
         <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800">
@@ -637,10 +644,13 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold flex items-center gap-2"><span>🚀</span> Gửi Cổng Phòng Thí Nghiệm Cho HS</h3>
-        <button data-close-modal="modal-deploy" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">✕</button>
+        <button data-close-modal="modal-deploy" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl inline-flex items-center justify-center font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">✕</button>
       </div>
       <div class="flex flex-col items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-        <img id="qr-share-img" src="" alt="Mã QR chia sẻ" class="w-44 h-44 rounded-xl bg-white p-2 border border-slate-200 shadow-sm" />
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <div id="qr-loading" class="absolute inset-0 rounded-xl bg-slate-200 dark:bg-slate-700 animate-pulse flex items-center justify-center text-xs font-bold text-slate-500 dark:text-slate-300">Đang tạo QR...</div>
+          <img id="qr-share-img" src="" alt="Mã QR chia sẻ" class="relative w-44 h-44 rounded-xl bg-white p-2 border border-slate-200 shadow-sm opacity-0 transition-opacity duration-300" />
+        </div>
         <div class="text-xs text-slate-500 dark:text-slate-400 text-center break-all" id="share-url-text"></div>
         <button id="btn-copy-link" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
           📋 Sao chép đường link
