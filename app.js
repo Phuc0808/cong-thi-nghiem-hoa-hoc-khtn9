@@ -344,6 +344,14 @@
     });
     saveState(); requestAnimationFrame(resizeCanvases); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+  const headerActions = document.getElementById('header-actions');
+  if (mobileMenuBtn && headerActions) {
+    mobileMenuBtn.addEventListener('click', () => {
+      headerActions.classList.toggle('hidden');
+      headerActions.classList.toggle('flex');
+    });
+  }
   document.getElementById('btn-back-home').addEventListener('click', () => openView('home'));
   document.querySelectorAll('[data-open-app]').forEach((btn) => btn.addEventListener('click', () => openView(btn.dataset.openApp)));
   document.querySelectorAll('[data-nav-bottom]').forEach((btn) => btn.addEventListener('click', () => openView(btn.dataset.navBottom)));
@@ -1069,8 +1077,8 @@
       }
     } else if (needsHeat) {
       lamp.heat = Math.max(0, lamp.heat - dt * 0.8);
-      ctx.fillStyle = 'rgba(254,240,138,0.92)'; ctx.font = '700 11px Inter';
-      ctx.fillText('🔥 Kéo đèn cồn lại gần để đun!', targetX, 26);
+      ctx.fillStyle = 'rgba(254,240,138,0.95)'; ctx.font = '700 11px Inter';
+      ctx.fillText('🔥 Kéo đèn cồn lại gần để đun!', targetX, targetY > 140 ? targetY - 68 : 26);
     }
     if (lamp.returning && !lamp.dragging) {
       lamp.x += (68 - lamp.x) * Math.min(1, dt * 6);
@@ -1406,7 +1414,7 @@
   function drawApp2(ctx, w, h, dt) {
     ctx.clearRect(0, 0, w, h); const cx = w * 0.5;
     if (a2.tab === 'tn1') {
-      const jw = Math.min(175, w * 0.44), jh = w < 520 ? h * 0.54 : h * 0.64, jx = cx - jw / 2, jy = w < 520 ? h * 0.3 : h * 0.17;
+      const jw = Math.min(175, w * 0.44), jh = w < 520 ? h * 0.48 : h * 0.64, jx = cx - jw / 2, jy = w < 520 ? h * 0.34 : h * 0.17;
       bindSpiritLamp('canvas-app2');
       layoutMetalTray(w, h);
       drawA2ReagentTabs(ctx, w);
