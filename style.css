@@ -222,6 +222,33 @@ select {
     min-width: 44px;
   }
 
+  #a3-series-strip {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  #a3-series-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  #a3-series-strip > button {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-width: 42px;
+    min-height: 42px;
+    font-size: 0.8125rem;
+  }
+
+  #a3-mnemonic-btn {
+    min-height: 38px;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
   /* Compact bottom-sheet style mobile utility menu */
   #header-actions.mobile-open {
     position: fixed;

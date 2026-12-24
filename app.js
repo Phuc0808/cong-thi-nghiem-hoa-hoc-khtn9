@@ -1493,7 +1493,14 @@
       const isMob = w < 520;
       const rods = [{ l: isMob ? 'Cu' : 'Cu (Đồng)', c: '#d97742', sp: 1.0, drop: 2.6 }, { l: isMob ? 'Al' : 'Al (Nhôm)', c: '#cbd5e1', sp: 0.65, drop: 4.3 }, { l: isMob ? 'Fe' : 'Fe (Sắt)', c: '#64748b', sp: 0.34, drop: 7.4 }, { l: isMob ? 'T.tinh' : 'Thủy tinh', c: '#93c5fd', sp: 0.06, drop: 99 }];
       const sx = isMob ? 36 : w * 0.17, rw = isMob ? Math.max(120, w - 142) : Math.min(310, w * 0.58);
+      // Shared vertical heat-conducting stand bar connecting all 4 rods to the spirit lamp
+      const barTop = h * 0.18 - 4;
+      const barH = (h * 0.72) - barTop;
+      ctx.fillStyle = a1.heatOn ? '#9a3412' : '#475569';
+      ctx.beginPath(); ctx.roundRect(sx - 6, barTop, 12, barH, 4); ctx.fill();
+      // Spirit lamp body + wick + flame
       ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.roundRect(sx - 28, h * 0.78, 56, 28, 6); ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.fillRect(sx - 6, h * 0.75, 12, 6);
       if (a1.heatOn) { const fl = 1 + Math.sin(performance.now() * 0.02) * 0.14; ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(sx, h * 0.72, 12, 22 * fl, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(sx, h * 0.74, 6, 12 * fl, 0, 0, Math.PI * 2); ctx.fill(); }
       rods.forEach((r, i) => {
         const y = h * 0.18 + i * (h * 0.155), prog = Math.min(1, (a1.heatT / 7.8) * r.sp * 1.45);
