@@ -1542,21 +1542,28 @@
     const ty = h * 0.42, th = h * 0.42, tw = Math.min(50, w * 0.13);
     ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(w * 0.08, ty + th + 2, w * 0.84, 10, 4); ctx.fill();
     a3.metals.forEach((m, idx) => {
-      const x = w * (0.2 + idx * 0.2), rate = getRaceRate(m), balR = a3.raceT > 0 ? Math.min(34, 6 + Math.sqrt(rate * a3.raceT) * 2.8) : 6;
-      ctx.fillStyle = rate > 0 ? '#f59e0b' : '#64748b'; ctx.beginPath(); ctx.ellipse(x, ty - balR - 4, balR * 0.85, balR, 0, 0, Math.PI * 2); ctx.fill();
-      if (balR > 12) { ctx.fillStyle = '#fff'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('H₂', x, ty - balR); }
-      ctx.fillStyle = a3.reagent === 'HCl' ? (m === 'Fe' && a3.raceT > 2 ? 'rgba(134,239,172,0.34)' : 'rgba(186,230,253,0.3)') : 'rgba(56,189,248,0.32)';
-      ctx.beginPath(); ctx.roundRect(x - tw / 2 + 2, ty + th * 0.34, tw - 4, th * 0.66 - 2, [2, 2, 20, 20]); ctx.fill();
-      const dropped = a3.running || a3.raceT > 0;
-      ctx.fillStyle = METAL_PHYS[m]?.color || '#94a3b8';
-      if (dropped) {
-        ctx.fillRect(x - 10, ty + th - 14, 20, 8);
-      } else {
-        ctx.beginPath(); ctx.roundRect(x - 11, ty - 28, 22, 10, 3); ctx.fill();
+      const x = w * (0.2 + idx * 0.2), rate = getRaceRate(m);
+      const fallDur = 0.75;
+      const fallP = a3.raceT > 0 ? Math.min(1, a3.raceT / fallDur) : 0;
+      const landed = fallP >= 1;
+      const reactT = Math.max(0, a3.raceT - fallDur);
+      const balR = landed && reactT > 0 ? Math.min(34, 6 + Math.sqrt(rate * reactT) * 2.8) : 0;
+      // Chỉ hiện bóng bay khí H₂ SAU KHI kim loại rơi xuống đáy và bắt đầu phản ứng
+      if (balR > 0 && rate > 0) {
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(x, ty - balR - 4, balR * 0.85, balR, 0, 0, Math.PI * 2); ctx.fill();
+        if (balR > 12) { ctx.fillStyle = '#fff'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('H₂', x, ty - balR); }
       }
-      if (a3.running && rate > 0 && Math.random() < Math.min(0.95, rate * 0.055)) a3.particles.push({ x: x + (Math.random() - 0.5) * 24, y: ty + th - 14, vy: -40 - rate * 3.5, minY: ty + th * 0.34 });
+      ctx.fillStyle = a3.reagent === 'HCl' ? (m === 'Fe' && reactT > 1.5 ? 'rgba(134,239,172,0.34)' : 'rgba(186,230,253,0.3)') : 'rgba(56,189,248,0.32)';
+      ctx.beginPath(); ctx.roundRect(x - tw / 2 + 2, ty + th * 0.34, tw - 4, th * 0.66 - 2, [2, 2, 20, 20]); ctx.fill();
+      // Rơi mượt theo trọng lực (eased fall) thay vì tele xuống đáy
+      const eased = fallP * fallP;
+      const startY = ty - 28, endY = ty + th - 14;
+      const my = a3.raceT > 0 ? startY + (endY - startY) * eased : startY;
+      ctx.fillStyle = METAL_PHYS[m]?.color || '#94a3b8';
+      ctx.beginPath(); ctx.roundRect(x - 10, my, 20, 9, 3); ctx.fill();
+      if (a3.running && landed && rate > 0 && Math.random() < Math.min(0.95, rate * 0.055)) a3.particles.push({ x: x + (Math.random() - 0.5) * 24, y: ty + th - 14, vy: -40 - rate * 3.5, minY: ty + th * 0.34 });
       ctx.strokeStyle = 'rgba(203,213,225,0.78)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.roundRect(x - tw / 2, ty, tw, th, [4, 4, 22, 22]); ctx.stroke();
-      ctx.fillStyle = '#f8fafc'; ctx.font = '800 12px Inter'; ctx.textAlign = 'center'; ctx.fillText(`${m} (${a3.raceT > 0 && rate > 0 ? Math.round(balR * 2) : 0}mL)`, x, ty + th + 28);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 12px Inter'; ctx.textAlign = 'center'; ctx.fillText(`${m} (${landed && rate > 0 ? Math.round(balR * 2) : 0}mL)`, x, ty + th + 28);
     });
     a3.particles.forEach((p) => { p.y += p.vy * dt; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill(); });
     a3.particles = a3.particles.filter((p) => p.y > p.minY);
