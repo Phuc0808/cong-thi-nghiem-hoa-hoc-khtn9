@@ -933,14 +933,13 @@
 
   let pullWireBtnA1 = null;
   let reagentBtnsA2 = [];
-  let waterToggleBtnA2 = null;
   function drawA2ReagentTabs(ctx, w) {
     const items = [
-      { k: 'O2', l: 'O₂' },
-      { k: 'Cl2', l: 'Cl₂' },
-      { k: 'S', l: 'Bột S' },
+      { k: 'O2', l: '💨 O₂' },
+      { k: 'Cl2', l: '🧪 Cl₂' },
+      { k: 'S', l: '🟡 Bột S' },
     ];
-    const bw = 54, bh = 28, gap = 6;
+    const bw = 66, bh = 30, gap = 6;
     const totalW = items.length * bw + (items.length - 1) * gap;
     const startX = w - totalW - 14;
     const y = 44;
@@ -953,21 +952,8 @@
       ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = active ? '#ffffff' : '#cbd5e1';
       ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
-      ctx.fillText(b.l, b.x + b.w / 2, b.y + 18);
+      ctx.fillText(b.l, b.x + b.w / 2, b.y + 19);
     });
-    if (a2.reagent === 'O2') {
-      const wx = startX, wy = y + bh + 8, ww = totalW, wh = 28;
-      waterToggleBtnA2 = { x: wx, y: wy, w: ww, h: wh };
-      ctx.fillStyle = a2.waterLayer ? 'rgba(14,165,233,0.28)' : 'rgba(244,63,94,0.22)';
-      ctx.strokeStyle = a2.waterLayer ? '#38bdf8' : '#fb7185';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = a2.waterLayer ? '#bae6fd' : '#fecdd3';
-      ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
-      ctx.fillText(a2.waterLayer ? '💧 Lớp nước: BẬT' : '⚠️ Lớp nước: TẮT', wx + ww / 2, wy + 18);
-    } else {
-      waterToggleBtnA2 = null;
-    }
   }
 
   function bindSpiritLamp(canvasId) {
@@ -992,13 +978,6 @@
             }
             return;
           }
-        }
-        if (waterToggleBtnA2 && p.x >= waterToggleBtnA2.x && p.x <= waterToggleBtnA2.x + waterToggleBtnA2.w && p.y >= waterToggleBtnA2.y && p.y <= waterToggleBtnA2.y + waterToggleBtnA2.h) {
-          a2.waterLayer = !a2.waterLayer;
-          if (a2.waterLayer) a2.cracked = false;
-          playSound('chime');
-          showToast(a2.waterLayer ? '💧 Đã bật lớp nước bảo vệ đáy bình!' : '⚠️ Đã tắt lớp nước đáy bình (thử sai).', a2.waterLayer ? 'info' : 'warn');
-          return;
         }
       }
       if (Math.hypot(p.x - lamp.x, p.y - lamp.y) <= 44) {
