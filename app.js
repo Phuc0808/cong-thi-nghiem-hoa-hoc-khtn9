@@ -912,10 +912,9 @@
 
   function layoutMetalTray(w, h) {
     const syms = getTrayMetalsForA2();
-    const tx = Math.max(w - 58, w * 0.84);
-    const startY = 82;
-    const step = Math.min(62, (h - 120) / Math.max(1, syms.length));
-    metalTrayItems = syms.map((sym, i) => ({ sym, homeX: tx, homeY: startY + i * step }));
+    const startX = 46;
+    const step = Math.min(62, (w - 140) / Math.max(1, syms.length));
+    metalTrayItems = syms.map((sym, i) => ({ sym, homeX: startX + i * step, homeY: 36 }));
   }
 
   function placeA2MetalSample(m) {
@@ -1117,26 +1116,28 @@
   function drawA1Tray(ctx, w, h) {
     const syms = getA1TraySyms();
     if (!syms.length) { a1Tray = []; return; }
-    const tx = Math.max(w - 46, w * 0.89);
-    const step = Math.min(48, (h - 70) / syms.length);
-    const startY = 48;
-    a1Tray = syms.map((sym, i) => ({ sym, x: tx, y: startY + i * step }));
-    ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
-    ctx.fillText('Kéo KL', tx, startY - 24);
+    const startX = 44;
+    const step = Math.min(54, (w - 120) / syms.length);
+    const ty = 32;
+    a1Tray = syms.map((sym, i) => ({ sym, x: startX + i * step, y: ty }));
     a1Tray.forEach((it) => {
-      const mc = METAL_PHYS[it.sym]?.color || '#cbd5e1';
-      ctx.fillStyle = a1.metal === it.sym ? 'rgba(56,189,248,0.28)' : 'rgba(15,23,42,0.75)';
+      const m = METAL_PHYS[it.sym] || { color: '#cbd5e1', sheen: '#fff' };
+      const g = ctx.createLinearGradient(it.x - 16, it.y - 12, it.x + 16, it.y + 12);
+      g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
+      ctx.fillStyle = a1.metal === it.sym ? 'rgba(56,189,248,0.28)' : 'rgba(15,23,42,0.82)';
       ctx.strokeStyle = a1.metal === it.sym ? '#38bdf8' : 'rgba(148,163,184,0.45)';
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(it.x - 24, it.y - 18, 48, 36, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(it.x, it.y, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.fillText(it.sym, it.x, it.y + 3);
+      ctx.beginPath(); ctx.roundRect(it.x - 24, it.y - 17, 48, 34, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(it.x - 15, it.y - 9, 30, 18, 5); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(it.sym, it.x, it.y + 3);
     });
     if (dragA1) {
-      const mc = METAL_PHYS[dragA1.sym]?.color || '#cbd5e1';
-      ctx.fillStyle = mc; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(dragA1.x, dragA1.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Inter'; ctx.fillText(dragA1.sym, dragA1.x, dragA1.y + 4);
+      const m = METAL_PHYS[dragA1.sym] || { color: '#cbd5e1', sheen: '#fff' };
+      const g = ctx.createLinearGradient(dragA1.x - 18, dragA1.y - 10, dragA1.x + 18, dragA1.y + 10);
+      g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
+      ctx.fillStyle = g; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(dragA1.x - 18, dragA1.y - 11, 36, 22, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText(dragA1.sym, dragA1.x, dragA1.y + 4);
     }
   }
 
@@ -1183,21 +1184,25 @@
   }
   function drawA3Tray(ctx, w, h) {
     const syms = ['K', 'Na', 'Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'];
-    const gap = Math.min(48, (w - 40) / syms.length);
-    const startX = w * 0.5 - ((syms.length - 1) * gap) / 2;
+    const gap = Math.min(48, (w - 110) / syms.length);
+    const startX = 36;
     const ty = 26;
     a3Tray = syms.map((sym, i) => ({ sym, x: startX + i * gap, y: ty }));
     a3Tray.forEach((it) => {
-      const mc = METAL_PHYS[it.sym]?.color || '#cbd5e1';
-      ctx.fillStyle = 'rgba(15,23,42,0.78)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.roundRect(it.x - 19, it.y - 16, 38, 32, 7); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(it.x, it.y, 10, 0, Math.PI * 2); ctx.fill();
+      const m = METAL_PHYS[it.sym] || { color: '#cbd5e1', sheen: '#fff' };
+      const g = ctx.createLinearGradient(it.x - 14, it.y - 9, it.x + 14, it.y + 9);
+      g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
+      ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(it.x - 20, it.y - 15, 40, 30, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(it.x - 14, it.y - 8, 28, 16, 4); ctx.fill();
       ctx.fillStyle = '#0f172a'; ctx.font = '800 8.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(it.sym, it.x, it.y + 3);
     });
     if (dragA3) {
-      const mc = METAL_PHYS[dragA3.sym]?.color || '#cbd5e1';
-      ctx.fillStyle = mc; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(dragA3.x, dragA3.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const m = METAL_PHYS[dragA3.sym] || { color: '#cbd5e1', sheen: '#fff' };
+      const g = ctx.createLinearGradient(dragA3.x - 16, dragA3.y - 10, dragA3.x + 16, dragA3.y + 10);
+      g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
+      ctx.fillStyle = g; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(dragA3.x - 16, dragA3.y - 10, 32, 20, 5); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.font = '800 9.5px Inter'; ctx.textAlign = 'center'; ctx.fillText(dragA3.sym, dragA3.x, dragA3.y + 3);
     }
   }
@@ -1319,22 +1324,22 @@
       if (a2.cracked) { ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx - 28, jy + jh - 32); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx + 30, jy + jh - 26); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.stroke();
       ctx.fillStyle = '#e2e8f0'; ctx.font = '800 13px Inter'; ctx.textAlign = 'center'; ctx.fillText(a2.reagent === 'O2' ? 'Bình khí O₂' : a2.reagent === 'Cl2' ? 'Bình khí Cl₂' : 'Bột Lưu huỳnh (S)', cx, jy + jh + 24);
-      // Draw draggable metal pieces tray on right side
+      // Draw horizontal metallic tray at top-left
       metalTrayItems.forEach((item) => {
-        const mc = METAL_PHYS[item.sym]?.color || '#cbd5e1';
-        ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(item.homeX - 28, item.homeY - 22, 56, 44, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = mc; ctx.beginPath(); ctx.arc(item.homeX, item.homeY - 2, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(item.sym, item.homeX, item.homeY + 1);
+        const m = METAL_PHYS[item.sym] || { color: '#cbd5e1', sheen: '#fff' };
+        const g = ctx.createLinearGradient(item.homeX - 18, item.homeY - 10, item.homeX + 18, item.homeY + 10);
+        g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
+        ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(item.homeX - 26, item.homeY - 18, 52, 36, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(item.homeX - 16, item.homeY - 9, 32, 18, 5); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(item.sym, item.homeX, item.homeY + 3);
       });
-      if (metalTrayItems.length) {
-        ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
-        ctx.fillText('Kéo KL', metalTrayItems[0].homeX, metalTrayItems[0].homeY - 30);
-      }
       if (dragMetal) {
-        const mc = METAL_PHYS[dragMetal.sym]?.color || '#cbd5e1';
-        ctx.fillStyle = mc; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(dragMetal.x, dragMetal.y, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const m = METAL_PHYS[dragMetal.sym] || { color: '#cbd5e1', sheen: '#fff' };
+        const g = ctx.createLinearGradient(dragMetal.x - 18, dragMetal.y - 10, dragMetal.x + 18, dragMetal.y + 10);
+        g.addColorStop(0, m.sheen); g.addColorStop(0.5, m.color); g.addColorStop(1, '#334155');
+        ctx.fillStyle = g; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(dragMetal.x - 18, dragMetal.y - 11, 36, 22, 6); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#0f172a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText(dragMetal.sym, dragMetal.x, dragMetal.y + 4);
       }
       const needsHeat = a2.sample && !a2.ignited && !(a2.reagent === 'O2' && a2.sample === 'Au');
