@@ -686,9 +686,9 @@
   document.getElementById('a1-reset').addEventListener('click', () => setApp1Tab(a1.tab));
 
   /* ======================== PHÒNG 2 LOGIC (WITH LAMP & MICRO VIEW) ======================== */
-  const a2 = { tab: 'tn1', reagent: 'O2', sample: null, t: 0, waterLayer: true, cracked: false, dangerNa: false, pink: 0, hclDropped: false, matchTested: false, saltPair: 'FeCu', saltP: 0, saltActive: false, micro: false, particles: [] };
+  const a2 = { tab: 'tn1', reagent: 'O2', sample: null, ignited: false, t: 0, waterLayer: true, cracked: false, dangerNa: false, pink: 0, hclDropped: false, matchTested: false, saltPair: 'FeCu', saltP: 0, saltActive: false, micro: false, particles: [] };
   function setApp2Tab(tab) {
-    a2.tab = tab; a2.sample = null; a2.t = 0; a2.cracked = false; a2.pink = 0; a2.hclDropped = false; a2.matchTested = false; a2.saltActive = false; a2.saltP = 0; a2.particles = [];
+    a2.tab = tab; a2.sample = null; a2.ignited = false; a2.t = 0; a2.cracked = false; a2.pink = 0; a2.hclDropped = false; a2.matchTested = false; a2.saltActive = false; a2.saltP = 0; a2.particles = [];
     document.querySelectorAll('.a2-tab').forEach((b) => { const act = b.dataset.a2 === tab; b.className = `a2-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${act ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`; });
     document.getElementById('app2-lab-area').classList.toggle('hidden', tab === 'quiz');
     document.getElementById('app2-quiz-area').classList.toggle('hidden', tab !== 'quiz');
@@ -706,23 +706,19 @@
       ctrl.querySelectorAll('[data-rg]').forEach((b) => b.addEventListener('click', () => { a2.reagent = b.dataset.rg; setApp2Tab('tn1'); }));
       const wc = document.getElementById('a2-water-chk'); if (wc) wc.addEventListener('change', (e) => { a2.waterLayer = e.target.checked; if (a2.waterLayer) a2.cracked = false; });
       ctrl.querySelectorAll('[data-burn]').forEach((b) => b.addEventListener('click', () => {
-        const m = b.dataset.burn; a2.sample = m; a2.t = 0; a2.particles = []; a2.cracked = false; markExpRun('a2_tn1');
-        if (a2.reagent === 'O2') {
-          if (m === 'Mg') { obs.textContent = 'Mg cháy sáng chói trắng, tỏa nhiều nhiệt, tạo bột trắng MgO.'; eq.textContent = '2Mg + O₂ →(t°) 2MgO'; badge.textContent = 'CHÁY SÁNG TRẮNG MgO'; playSound('fizz'); }
-          if (m === 'Fe') { a2.cracked = !a2.waterLayer; obs.textContent = a2.cracked ? '⚠️ Thiếu lớp nước đáy bình! Hạt Fe₃O₄ nóng chảy làm nứt đáy bình.' : 'Dây Fe cháy sáng, bắn tia lửa vàng cam, hạt nâu đen Fe₃O₄ rơi an toàn xuống lớp nước.'; eq.textContent = '3Fe + 2O₂ →(t°) Fe₃O₄'; badge.textContent = a2.cracked ? '⚠️ VỠ ĐÁY BÌNH!' : 'ĐỐT Fe TRONG O₂'; playSound(a2.cracked ? 'pop' : 'fizz'); }
-          if (m === 'Cu') { obs.textContent = 'Bề mặt thanh đồng đỏ gạch chuyển dần sang màu đen (CuO).'; eq.textContent = '2Cu + O₂ →(t°) 2CuO'; badge.textContent = 'TẠO LỚP CuO ĐEN'; playSound('chime'); }
-          if (m === 'Au') { obs.textContent = 'Vàng không phản ứng với oxygen ở cả nhiệt độ cao.'; eq.textContent = 'Au + O₂ → Không phản ứng'; badge.textContent = 'KHÔNG PHẢN ỨNG'; playSound('pop'); }
-        } else if (a2.reagent === 'Cl2') {
-          playSound('fizz');
-          if (m === 'Na') { obs.textContent = 'Na cháy sáng vàng rực, khói trắng NaCl.'; eq.textContent = '2Na + Cl₂ →(t°) 2NaCl'; badge.textContent = 'KHÓI TRẮNG NaCl'; }
-          if (m === 'Fe') { obs.textContent = 'Sắt cháy bùng tạo khói nâu đỏ FeCl₃.'; eq.textContent = '2Fe + 3Cl₂ →(t°) 2FeCl₃'; badge.textContent = 'KHÓI NÂU ĐỎ FeCl₃'; }
-          if (m === 'Cu') { obs.textContent = 'Đồng cháy tạo khói nâu vàng CuCl₂.'; eq.textContent = 'Cu + Cl₂ →(t°) CuCl₂'; badge.textContent = 'KHÓI NÂU VÀNG CuCl₂'; }
-        } else {
-          playSound(m === 'Hg' ? 'chime' : 'fizz');
-          if (m === 'Fe') { obs.textContent = 'Hỗn hợp bừng sáng tạo chất rắn xám đen FeS.'; eq.textContent = 'Fe + S →(t°) FeS'; badge.textContent = 'TẠO FeS XÁM ĐEN'; }
-          if (m === 'Zn') { obs.textContent = 'Bừng sáng mạnh tạo ZnS.'; eq.textContent = 'Zn + S →(t°) ZnS'; badge.textContent = 'TẠO ZnS'; }
-          if (m === 'Hg') { obs.textContent = 'Thủy ngân hóa hợp với bột S ngay ở nhiệt độ thường!'; eq.textContent = 'Hg + S → HgS'; badge.textContent = 'PƯ NGAY Ở t° THƯỜNG'; }
+        const m = b.dataset.burn; a2.sample = m; a2.t = 0; a2.particles = []; a2.cracked = false;
+        const isRoomTemp = (a2.reagent === 'S' && m === 'Hg') || (a2.reagent === 'O2' && m === 'Au');
+        a2.ignited = isRoomTemp;
+        markExpRun('a2_tn1');
+        if (!isRoomTemp) {
+          obs.textContent = `Đã đưa mẫu ${m} vào ${a2.reagent === 'O2' ? 'bình khí O₂' : a2.reagent === 'Cl2' ? 'bình khí Cl₂' : 'ống bột S'}. Hãy kéo Đèn cồn đang cháy lại gần để mồi lửa!`;
+          eq.textContent = 'Đang chờ mồi lửa...';
+          badge.textContent = 'CHỜ MỒI LỬA 🔥';
+          playSound('chime');
+          return;
         }
+        if (m === 'Au') { obs.textContent = 'Vàng không phản ứng với oxygen ở cả nhiệt độ cao.'; eq.textContent = 'Au + O₂ → Không phản ứng'; badge.textContent = 'KHÔNG PHẢN ỨNG'; playSound('pop'); }
+        if (m === 'Hg') { obs.textContent = 'Thủy ngân hóa hợp với bột S ngay ở nhiệt độ thường!'; eq.textContent = 'Hg + S → HgS'; badge.textContent = 'PƯ NGAY Ở t° THƯỜNG'; playSound('chime'); }
       }));
     } else if (tab === 'tn2') {
       title.textContent = 'TN2: Kim loại tác dụng với Nước (+ Phenolphthalein)';
@@ -1108,24 +1104,47 @@
       if (a2.reagent === 'Cl2') { ctx.fillStyle = 'rgba(190,242,100,0.18)'; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.fill(); }
       if (a2.reagent === 'O2' && a2.waterLayer) { ctx.fillStyle = 'rgba(56,189,248,0.32)'; ctx.fillRect(jx + 4, jy + jh - 24, jw - 8, 20); }
       ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, jy - 8); ctx.lineTo(cx, jy + jh * 0.5); ctx.stroke();
-      if (a2.sample && !(a2.reagent === 'O2' && a2.sample === 'Au')) {
+      if (a2.sample && a2.ignited && !(a2.reagent === 'O2' && a2.sample === 'Au')) {
         a2.t += dt; const by = jy + jh * 0.5;
         const col = a2.sample === 'Mg' ? '#ffffff' : a2.sample === 'Na' ? '#facc15' : a2.reagent === 'Cl2' && a2.sample === 'Fe' ? '#c2410c' : a2.sample === 'Cu' ? '#22c55e' : '#fb923c';
         const rad = a2.sample === 'Mg' ? 68 : a2.sample === 'Hg' ? 14 : 46;
         const grd = ctx.createRadialGradient(cx, by, 3, cx, by, rad); grd.addColorStop(0, col); grd.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, by, rad, 0, Math.PI * 2); ctx.fill();
         if (Math.random() < (a2.sample === 'Hg' ? 0 : 0.75)) { const ang = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 85; a2.particles.push({ x: cx, y: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, c: col, smoke: a2.reagent === 'Cl2' }); }
+      } else if (a2.sample && !a2.ignited) {
+        // Draw unignited metal piece resting on combustion spoon
+        ctx.fillStyle = METAL_PHYS[a2.sample]?.color || '#cbd5e1';
+        ctx.beginPath(); ctx.arc(cx, jy + jh * 0.5, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 9px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(a2.sample, cx, jy + jh * 0.5 + 3);
       }
       a2.particles.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; if (!p.smoke) p.vy += 120 * dt; else p.vy -= 50 * dt; ctx.fillStyle = p.c; ctx.globalAlpha = p.smoke ? 0.35 : 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.smoke ? 9 : 2.2, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; });
       a2.particles = a2.particles.filter((p) => p.y < jy + jh - 6 && p.y > jy && p.x > jx && p.x < jx + jw);
       if (a2.cracked) { ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx - 28, jy + jh - 32); ctx.moveTo(cx, jy + jh - 2); ctx.lineTo(cx + 30, jy + jh - 26); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(203,213,225,0.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(jx, jy, jw, jh, [10, 10, 20, 20]); ctx.stroke();
       ctx.fillStyle = '#e2e8f0'; ctx.font = '800 13px Inter'; ctx.textAlign = 'center'; ctx.fillText(a2.reagent === 'O2' ? 'Bình khí O₂' : a2.reagent === 'Cl2' ? 'Bình khí Cl₂' : 'Bột Lưu huỳnh (S)', cx, jy + jh + 24);
-      drawDraggableLamp(ctx, dt, cx, jy + jh * 0.5, !a2.sample, () => {
-        const autoSample = a2.reagent === 'S' ? 'Fe' : 'Mg';
-        a2.sample = autoSample; a2.t = 0; a2.particles = []; markExpRun('a2_tn1'); playSound('fizz');
-        showToast(`🔥 Đã mồi lửa thành công phản ứng ${autoSample} + ${a2.reagent}!`, 'success');
-        document.getElementById('a2-stage-badge').textContent = `ĐANG ĐỐT ${autoSample} TRONG ${a2.reagent}`;
+      const needsHeat = a2.sample && !a2.ignited && !(a2.reagent === 'O2' && a2.sample === 'Au');
+      drawDraggableLamp(ctx, dt, cx, jy + jh * 0.5, needsHeat, () => {
+        a2.ignited = true; a2.t = 0; a2.particles = [];
+        const m = a2.sample;
+        const obs = document.getElementById('a2-obs');
+        const eq = document.getElementById('a2-eq');
+        const badge = document.getElementById('a2-stage-badge');
+        if (a2.reagent === 'O2') {
+          if (m === 'Mg') { obs.textContent = 'Mg cháy sáng chói trắng, tỏa nhiều nhiệt, tạo bột trắng MgO.'; eq.textContent = '2Mg + O₂ →(t°) 2MgO'; badge.textContent = 'CHÁY SÁNG TRẮNG MgO'; playSound('fizz'); }
+          if (m === 'Fe') { a2.cracked = !a2.waterLayer; obs.textContent = a2.cracked ? '⚠️ Thiếu lớp nước đáy bình! Hạt Fe₃O₄ nóng chảy làm nứt đáy bình.' : 'Dây Fe cháy sáng, bắn tia lửa vàng cam, hạt nâu đen Fe₃O₄ rơi an toàn xuống lớp nước.'; eq.textContent = '3Fe + 2O₂ →(t°) Fe₃O₄'; badge.textContent = a2.cracked ? '⚠️ VỠ ĐÁY BÌNH!' : 'ĐỐT Fe TRONG O₂'; playSound(a2.cracked ? 'pop' : 'fizz'); }
+          if (m === 'Cu') { obs.textContent = 'Bề mặt thanh đồng đỏ gạch chuyển dần sang màu đen (CuO).'; eq.textContent = '2Cu + O₂ →(t°) 2CuO'; badge.textContent = 'TẠO LỚP CuO ĐEN'; playSound('chime'); }
+        } else if (a2.reagent === 'Cl2') {
+          playSound('fizz');
+          if (m === 'Na') { obs.textContent = 'Na cháy sáng vàng rực, khói trắng NaCl.'; eq.textContent = '2Na + Cl₂ →(t°) 2NaCl'; badge.textContent = 'KHÓI TRẮNG NaCl'; }
+          if (m === 'Fe') { obs.textContent = 'Sắt cháy bùng tạo khói nâu đỏ FeCl₃.'; eq.textContent = '2Fe + 3Cl₂ →(t°) 2FeCl₃'; badge.textContent = 'KHÓI NÂU ĐỎ FeCl₃'; }
+          if (m === 'Cu') { obs.textContent = 'Đồng cháy tạo khói nâu vàng CuCl₂.'; eq.textContent = 'Cu + Cl₂ →(t°) CuCl₂'; badge.textContent = 'KHÓI NÂU VÀNG CuCl₂'; }
+        } else {
+          playSound('fizz');
+          if (m === 'Fe') { obs.textContent = 'Hỗn hợp bừng sáng tạo chất rắn xám đen FeS.'; eq.textContent = 'Fe + S →(t°) FeS'; badge.textContent = 'TẠO FeS XÁM ĐEN'; }
+          if (m === 'Zn') { obs.textContent = 'Bừng sáng mạnh tạo ZnS.'; eq.textContent = 'Zn + S →(t°) ZnS'; badge.textContent = 'TẠO ZnS'; }
+        }
+        showToast(`🔥 Đã mồi lửa phản ứng ${m} + ${a2.reagent}!`, 'success');
       });
     } else if (a2.tab === 'tn2') {
       const bw = Math.min(315, w * 0.78), bh = h * 0.44, bx = cx - bw / 2, by = h * 0.35;
